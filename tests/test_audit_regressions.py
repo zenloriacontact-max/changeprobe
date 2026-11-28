@@ -132,14 +132,14 @@ class SecondReviewRegressionTest(unittest.TestCase):
             "src/config/secrets.ts": "export const keyName = 'X';\n",
             "src/app.ts": 'import { keyName } from "./config/secrets.ts";\n',
             ".env.test": "API=http://localhost\n",
-            ":odd name.py": "X = 1\n",
+            **({} if os.name == "nt" else {":odd name.py": "X = 1\n"}),
         })
         with open(os.path.join(d, ".env.local"), "w") as f:
             f.write("TOKEN=real\n")
         p = graph.Project.load(d, use_cache=False)
         self.assertIn("src/config/secrets.ts", {e["dst"] for e in p.deps["src/app.ts"]})
         m = sandbox.create(p, name="tracked")
-        for rel in (".env.test", "src/config/secrets.ts", ":odd name.py"):
+        for rel in (".env.test", "src/config/secrets.ts") + (() if os.name == "nt" else (":odd name.py",)):
             self.assertTrue(os.path.exists(os.path.join(m["tree"], rel)), rel)
         self.assertFalse(os.path.exists(os.path.join(m["tree"], ".env.local")))
         self.assertEqual(m["not_copied"], [".env.local"])

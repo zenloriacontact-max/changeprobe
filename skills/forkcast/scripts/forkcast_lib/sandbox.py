@@ -28,6 +28,19 @@ class FutureError(RuntimeError):
     pass
 
 
+def _rmtree(path):
+    """rmtree that also removes read-only files (git objects on Windows)."""
+    import stat
+
+    def onerror(func, p, _exc):
+        try:
+            os.chmod(p, stat.S_IWRITE)
+            func(p)
+        except OSError:
+            pass
+    shutil.rmtree(path, onerror=onerror)
+
+
 def futures_dir(root):
     d = os.path.join(repo.project_cache_dir(root), "futures")
     os.makedirs(d, exist_ok=True)
@@ -265,7 +278,7 @@ def create(project, name=None, patch=None, note=None):
                 raise FutureError("patch does not apply to the current working tree: %s" % out.strip()[:300])
             applied = ppath
     except Exception:
-        shutil.rmtree(fdir, ignore_errors=True)
+        _rmtree(fdir)
         raise
     fp_after = repo.fingerprint(root, files)
     rc, head = repo.git(root, "rev-parse", "HEAD") if project.is_git else (1, "")
@@ -283,7 +296,7 @@ def drop(root, name):
     fdir = os.path.realpath(os.path.join(base, name))
     if not fdir.startswith(base + os.sep) or not os.path.exists(os.path.join(fdir, "manifest.json")):
         raise FutureError("refusing to delete '%s': not a Forkcast future" % name)
-    shutil.rmtree(fdir)
+    _rmtree(fdir)
 
 
 def changed_files(m):
@@ -338,7 +351,7 @@ def baseline(root, m, checks, timeout, keep_env=False):
             pass
     bdir = os.path.join(m["dir"], "base")
     if os.path.exists(bdir):
-        shutil.rmtree(bdir, ignore_errors=True)
+        _rmtree(bdir)
         _sgit(m["tree"], "worktree", "prune")
     rc, out = _sgit(m["tree"], "worktree", "add", "-q", "--detach", bdir, m["base_commit"])
     if rc != 0:
@@ -348,7 +361,7 @@ def baseline(root, m, checks, timeout, keep_env=False):
         _link_deps(m["source_root"], bdir, files)
         runs = [checks_mod.run_check(c, bdir, timeout, keep_env) for c in checks]
     finally:
-        shutil.rmtree(bdir, ignore_errors=True)
+        _rmtree(bdir)
         _sgit(m["tree"], "worktree", "prune")
     data = {"runs": runs, "created": time.strftime("%Y-%m-%dT%H:%M:%S"), "cached": False}
     if all(r["status"] in ("pass", "fail") for r in runs):  # never cache a crashed or timed-out baseline

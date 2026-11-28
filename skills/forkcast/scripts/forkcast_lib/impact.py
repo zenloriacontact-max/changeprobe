@@ -25,14 +25,20 @@ class TargetError(ValueError):
 
 def to_rel(project, path):
     """User path (relative to cwd or root, or absolute) -> repo-relative POSIX path, or None."""
+    def rel(p):
+        try:
+            return os.path.relpath(os.path.realpath(p), project.root)
+        except ValueError:  # Windows: different drives
+            return ".."
+
     cands = []
     if os.path.isabs(path):
-        cands.append(os.path.relpath(os.path.realpath(path), project.root))
+        cands.append(rel(path))
     else:
         origin = getattr(project, "origin", None)
         if origin and os.path.isdir(origin):
-            cands.append(os.path.relpath(os.path.realpath(os.path.join(origin, path)), project.root))
-        cands.append(os.path.relpath(os.path.realpath(os.path.join(os.getcwd(), path)), project.root))
+            cands.append(rel(os.path.join(origin, path)))
+        cands.append(rel(os.path.join(os.getcwd(), path)))
         cands.append(path)
     for c in cands:
         c = posixpath.normpath(c.replace(os.sep, "/"))
