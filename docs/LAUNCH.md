@@ -41,7 +41,7 @@
 ## Checklist before publishing (needs the owner's approval)
 1. ~~Confirm the name and owner~~ — done 2026-11-28: **Forkcast**, `zenloriacontact-max/forkcast`.
 2. Confirm the copyright line in `LICENSE` ("Forkcast contributors").
-3. Create the remote repository, push `main`, check CI is green on Linux.
+3. ~~Create the repository, push `main`, CI green~~ — done 2026-11-28 (Linux + macOS green, Windows experimental).
 4. Tag `v0.1.0`, publish the release notes above.
 5. Optionally submit to plugin directories / awesome lists.
 

@@ -161,7 +161,7 @@ import and route dependents by reading everything. Per-case numbers, an earlier 
 |---|---|
 | macOS (Apple Silicon), Python 3.9–3.13, Node 24, git 2.x | tested (locally and in CI) |
 | Linux (Ubuntu, Python 3.10–3.13) | tested in CI |
-| Windows | experimental: CI job runs, known failures (symlinks, path handling) |
+| Windows | experimental: 41/43 tests pass in CI (symlink and path handling left) |
 | Import graph | JavaScript, TypeScript, JSX/TSX, Vue/Svelte scripts, Python |
 | Any language | git co-change, text mentions, experiments, probe |
 | Test output parsing | pytest, unittest, jest, vitest, node:test, TAP, go test, cargo, tsc |

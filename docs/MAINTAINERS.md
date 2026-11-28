@@ -28,7 +28,7 @@ docs/                  HOW-IT-WORKS, BENCHMARKS, RESEARCH, LAUNCH, this file
 - **No numeric risk score**: named rules with reasons, highest wins.
 
 ## Known issues / next steps
-- Windows untested (CI job marked experimental). Linux CI configured, not yet run (no remote yet).
+- CI green on Linux (Python 3.10–3.13) and macOS (3.9–3.13), 2026-11-28. Windows job experimental: 2 of 43 tests still fail (symlinks / path handling).
 - Writes inside installed packages / `.venv` during experiments reach the original folders (detected, reported).
 - Name-only test failures map to files only when the title is unique.
 - See ROADMAP.md for planned work.
