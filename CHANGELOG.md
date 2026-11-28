@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Windows: all tests pass in CI (git error output kept, patches applied across CRLF, POSIX paths in notes, cross-drive paths, read-only git objects on cleanup).
+
 ## 0.1.0 — 2026-11-28
 
 First public version.
