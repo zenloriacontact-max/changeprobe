@@ -39,7 +39,7 @@
 > Stdlib Python only, MIT. Feedback on false positives and missed dependencies is very welcome.
 
 ## Checklist before publishing (needs the owner's approval)
-1. Confirm the name **Forkcast** and the GitHub owner.
+1. ~~Confirm the name and owner~~ — done 2026-11-28: **Forkcast**, `zenloriacontact-max/forkcast`.
 2. Confirm the copyright line in `LICENSE` ("Forkcast contributors").
 3. Create the remote repository, push `main`, check CI is green on Linux.
 4. Tag `v0.1.0`, publish the release notes above.

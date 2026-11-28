@@ -82,15 +82,13 @@ Requires Python ≥ 3.8 and git. Nothing else: no packages, no server, no API ke
 Context cost (`claude plugin details forkcast`): ~130 tokens per session, ~1.5 k when the skill fires.
 
 ```bash
-claude plugin marketplace add OWNER/forkcast
+claude plugin marketplace add zenloriacontact-max/forkcast
 claude plugin install forkcast@forkcast
 ```
 
-Inside a session the same works with `/plugin marketplace add OWNER/forkcast`.
+Inside a session the same works with `/plugin marketplace add zenloriacontact-max/forkcast`.
 Skill only (any Agent Skills client): copy `skills/forkcast/` into `~/.claude/skills/`.
 CLI only: `python3 skills/forkcast/scripts/forkcast.py --help`.
-
-> `OWNER` will be the GitHub account the repository is published under.
 
 ## Use
 
