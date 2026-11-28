@@ -35,9 +35,9 @@ files). "dependents' source" is what a reader would open to answer the same ques
 
 | files | edges | cold index | warm load | impact query | dependents | report chars | dependents' source chars |
 |---|---|---|---|---|---|---|---|
-| 500 | 1,361 | 0.35 s | 0.05 s | 0.017 s | 203 | 2,788 | 322,359 |
-| 2,000 | 5,450 | 1.32 s | 0.15 s | 0.035 s | 330 | 3,122 | 528,964 |
-| 5,000 | 13,625 | 3.31 s | 0.36 s | 0.07 s | 372 | 2,911 | 577,073 |
+| 500 | 1,361 | 0.36 s | 0.06 s | 0.018 s | 203 | 2,786 | 322,359 |
+| 2,000 | 5,450 | 1.39 s | 0.16 s | 0.035 s | 330 | 3,120 | 528,964 |
+| 5,000 | 13,625 | 3.39 s | 0.41 s | 0.079 s | 372 | 2,909 | 577,073 |
 
 Real private repositories (read-only `forkcast map`, names withheld, fingerprints unchanged before/after):
 
@@ -52,6 +52,11 @@ The real-repo runs found two bugs that were fixed before release: folder referen
 the running interpreter lost their exports (Forkcast now re-runs itself with a newer `python3.x` from PATH
 when available and has a richer regex fallback).
 
+## Context cost of the plugin itself
+
+`claude plugin details forkcast` (Claude Code 2.1.331): ~128 tokens always-on (the skill description),
+~1.5 k tokens each time the skill fires (SKILL.md). Reports are capped (typically 1–4 k characters).
+
 ## 3. Claude Code with vs without Forkcast — `claude plugin eval`
 
 Seven realistic prompts on the fixtures (`evals/`), each run once with the plugin and once without
@@ -64,7 +69,7 @@ PATH="/Applications/Xcode.app/Contents/Developer/usr/bin:$PATH" \
 ```
 (The `PATH` prefix is a macOS-only workaround: the eval sandbox blocks the `xcrun` git shim.)
 
-**Run v3 (final), 1 run per arm per case:**
+**Run v3, 1 run per arm per case** (v4, run after the audit fixes, is summarised right below the table):
 
 | case | what it tests | with | without | turns with / without | cost with / without |
 |---|---|---|---|---|---|
@@ -77,12 +82,17 @@ PATH="/Applications/Xcode.app/Contents/Developer/usr/bin:$PATH" \
 | simulate-without-touching | run tests on a change, project must stay unchanged | 1.00 | 1.00 | 13 / 5 | $0.116 / $0.063 |
 | **total** | | **7/7 cases** | 5/7 cases | 44 / 50 | **$0.51 / $0.50** |
 
+**Run v4 (after the audit fixes, final code), same protocol:** with 7/7 cases fully correct, without 5/7 —
+the same two history-coupling cases failed the judge again (`migration-coupling`, `forgotten-cochange`).
+Totals: 43 / 45 turns, **$0.50 / $0.47** (+7 % with the plugin), 115 s / 116 s. The skill fired in 6/7 cases
+(not in `dynamic-plugin-delete`, which Claude answered correctly anyway). Raw: `bench/results/eval-v4.json`.
+
 What this shows, and what it does not:
 - Forkcast's measurable edge on these fixtures is **history-based coupling** (co-changed files with no code
-  link): Claude alone missed it in both cases in v3. In the earlier run v2, it missed it once out of two.
+  link): Claude alone missed it in both cases in v3 and again in v4; in v2, once out of two.
 - On a 29-file project, Claude alone already finds import and route dependents by reading everything;
-  there Forkcast mostly makes the answer faster to reach (fewer turns) but **not cheaper**: total cost was
-  the same. Expect the gap to grow with repository size; this benchmark does not prove that yet.
+  there Forkcast reaches the answer in slightly fewer turns but is **not cheaper**: total cost was equal (v3)
+  to 7 % higher (v4). Expect the gap to grow with repository size; this benchmark does not prove that yet.
 - For the simulation case, Claude alone also succeeded (how it ran the tests was not inspected); Forkcast took more
   turns. Its advantage there is the isolation proof and baseline comparison, not the score.
 - One run per arm per case is a small sample. Treat single-case differences as indicative.

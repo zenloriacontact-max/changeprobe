@@ -39,48 +39,87 @@ def _sgit(tree, *args, timeout=300):
 
 
 def _file_list_with_links(root, is_git):
-    """Files to copy. Secret files are never copied; symlinks only when they stay inside the project."""
-    files = [f for f in repo.list_files(root, is_git) if not repo.is_sensitive(f)]
+    """Files to copy, and secret-looking files left behind.
+
+    Secret-looking files are copied only when git tracks them (they are part of the project the user
+    committed, e.g. `.env.test` or test certificates). Untracked ones, and all of them outside git, stay
+    behind. Symlinks are copied only when they point inside the project.
+    """
+    tracked = repo.tracked_files(root) if is_git else set()
+    files, skipped = [], []
+    for f in repo.list_files(root, is_git):
+        if repo.is_sensitive(f) and f not in tracked:
+            skipped.append(f)
+        else:
+            files.append(f)
     links = []
     rc, out = repo.git(root, "ls-files", "-z", "-co", "--exclude-standard") if is_git else (1, "")
     cands = out.split("\0") if rc == 0 else []
     root_real = os.path.realpath(root)
     for rel in cands:
         full = os.path.join(root, rel)
-        if rel and os.path.islink(full) and os.path.isfile(full) and not repo.is_sensitive(rel) and \
+        if rel and os.path.islink(full) and os.path.isfile(full) and \
+                (not repo.is_sensitive(rel) or rel in tracked) and \
                 os.path.realpath(full).startswith(root_real + os.sep):
             links.append(rel)
-    return files, links
+    return files, links, skipped
 
 
 NM_SKIP = {".cache", ".vite", ".vitest", ".turbo", ".parcel-cache", ".angular", ".nx", ".eslintcache"}
 
 
-def _link_entry(src, dst, src_root, tree):
+def _pkg_entry_ok(pkg_dir):
+    """True when a package folder has the file its package.json points at (or declares none)."""
+    try:
+        with open(os.path.join(pkg_dir, "package.json"), encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return True
+    if not isinstance(data, dict):
+        return True
+    exp = data.get("exports")
+    if isinstance(exp, dict):
+        exp = exp.get(".", None)
+        exp = exp if isinstance(exp, str) else None
+    entry = next((v for v in (exp, data.get("module"), data.get("main")) if isinstance(v, str)), None)
+    return entry is None or os.path.exists(os.path.join(pkg_dir, entry))
+
+
+def _link_entry(src, dst, src_root, tree, notes):
     real = os.path.realpath(src)
     root_real = os.path.realpath(src_root)
     rel = os.path.relpath(real, root_real)
+    target = real
     if real.startswith(root_real + os.sep) and "node_modules" not in rel.split(os.sep):
-        target = os.path.join(tree, rel)  # workspace package: use the copy, not the original
-    else:
-        target = real
+        copy = os.path.join(tree, rel)  # workspace package: prefer the copy, so its source changes count
+        if _pkg_entry_ok(copy):
+            target = copy
+        else:
+            notes.append("workspace package %s uses its original build output (its entry file is ignored by git"
+                         " and was not copied): edits to its sources are not seen until rebuilt" % rel)
     os.symlink(target, dst, target_is_directory=os.path.isdir(real))
 
 
-def _mirror_node_modules(src_nm, dst_nm, src_root, tree):
+def _mirror_node_modules(src_nm, dst_nm, src_root, tree, notes):
     """A real node_modules folder whose entries are links: tool caches written at its top level stay in
     the copy, and workspace packages resolve to their copied sources."""
     os.makedirs(dst_nm)
+    failed = 0
     for entry in sorted(os.listdir(src_nm)):
         if entry in NM_SKIP:
             continue
         s, d = os.path.join(src_nm, entry), os.path.join(dst_nm, entry)
-        if entry.startswith("@") and os.path.isdir(s) and not os.path.islink(s):
-            os.makedirs(d)
-            for sub in sorted(os.listdir(s)):
-                _link_entry(os.path.join(s, sub), os.path.join(d, sub), src_root, tree)
-        else:
-            _link_entry(s, d, src_root, tree)
+        try:
+            if entry.startswith("@") and os.path.isdir(s) and not os.path.islink(s):
+                os.makedirs(d)
+                for sub in sorted(os.listdir(s)):
+                    _link_entry(os.path.join(s, sub), os.path.join(d, sub), src_root, tree, notes)
+            else:
+                _link_entry(s, d, src_root, tree, notes)
+        except OSError:
+            failed += 1
+    if failed:
+        notes.append("%d node_modules entr%s could not be linked" % (failed, "y" if failed == 1 else "ies"))
 
 
 def _dep_dirs(src_root, files):
@@ -96,8 +135,9 @@ def _dep_dirs(src_root, files):
     return out
 
 
-def _link_deps(src_root, tree, files):
+def _link_deps(src_root, tree, files, notes=None):
     """Make dependency folders available in the copy. Returns the list of folders linked."""
+    notes = notes if notes is not None else []
     made = []
     for rel in _dep_dirs(src_root, files):
         src, dst = os.path.join(src_root, rel), os.path.join(tree, rel)
@@ -106,7 +146,7 @@ def _link_deps(src_root, tree, files):
         try:
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             if os.path.basename(rel) == "node_modules":
-                _mirror_node_modules(src, dst, src_root, tree)
+                _mirror_node_modules(src, dst, src_root, tree, notes)
             else:
                 os.symlink(os.path.realpath(src), dst, target_is_directory=True)
             made.append(rel)
@@ -126,6 +166,8 @@ def dep_fingerprint(src_root, linked):
         except OSError:
             entries = []
         for e in entries:
+            if e in NM_SKIP:  # caches written by running dev servers are not installs
+                continue
             try:
                 st = os.stat(os.path.join(d, e))
                 h.update(("%s/%s\0%d\n" % (rel, e, st.st_mtime_ns)).encode())
@@ -187,7 +229,8 @@ def create(project, name=None, patch=None, note=None):
         raise FutureError("future '%s' already exists; pick another name or drop it" % name)
     tree = os.path.join(fdir, "tree")
     os.makedirs(tree)
-    files, links = _file_list_with_links(root, project.is_git)
+    files, links, skipped = _file_list_with_links(root, project.is_git)
+    notes = []
     fp_before = repo.fingerprint(root, files)
     t0 = time.time()
     copied = 0
@@ -198,15 +241,15 @@ def create(project, name=None, patch=None, note=None):
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             shutil.copy2(src, dst)  # follows file symlinks: the copy never points back into the project
             copied += 1
-        linked = _link_deps(root, tree, files)
+        linked = _link_deps(root, tree, files, notes)
         rc, out = _sgit(tree, "init", "-q")
         if rc != 0:
             raise FutureError("git init failed in future: %s" % out[:200])
         _write_exclude(tree, linked)
-        # add exactly what was copied, even files the project tracks despite a .gitignore match
-        listing = "\0".join(files + links).encode("utf-8")
-        rc, out = repo.run(["git", *_GIT_ISOLATED, "-C", tree, "add", "-f", "--pathspec-from-file=-",
-                            "--pathspec-file-nul"], input_bytes=listing, timeout=300)
+        # add exactly what was copied (literal paths, even ones a .gitignore matches)
+        listing = "".join(p + "\0" for p in files + links).encode("utf-8")
+        rc, out = repo.run(["git", *_GIT_ISOLATED, "-C", tree, "update-index", "--add", "-z", "--stdin"],
+                           input_bytes=listing, timeout=600)
         if rc != 0:
             raise FutureError("git add failed in future: %s" % out[:200])
         rc, out = _sgit(tree, "commit", "-q", "--no-verify", "--allow-empty", "-m", "forkcast: base snapshot")
@@ -228,7 +271,7 @@ def create(project, name=None, patch=None, note=None):
     rc, head = repo.git(root, "rev-parse", "HEAD") if project.is_git else (1, "")
     m = {"name": name, "created": time.strftime("%Y-%m-%dT%H:%M:%S"), "source_root": root,
          "source_head": head.strip() if rc == 0 else None, "base_commit": base, "files": copied,
-         "linked_deps": linked, "patch": applied, "note": note, "copy_seconds": round(time.time() - t0, 2),
+         "linked_deps": linked, "patch": applied, "note": note, "not_copied": skipped, "notes": notes, "copy_seconds": round(time.time() - t0, 2),
          "source_fingerprint": fp_before, "isolation": {"original_unchanged_during_fork": fp_before == fp_after},
          "dir": fdir, "tree": tree}
     save(m)

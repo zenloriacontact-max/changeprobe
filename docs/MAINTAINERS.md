@@ -44,3 +44,8 @@ them in `tests/test_audit_regressions.py`: detection executed a repo file; crash
 counted as improvements; dotted/Python deleted modules missed; tracked-but-ignored files left out of the
 future base; dependency folders shared without detection; secrets copied without git; error baselines
 cached; first-edge-only route precision; CRLF loss; unquoted paths; log lines in green runs; redaction gaps).
+Second review of the fixes (same reviewer) found 2 high and 4 medium issues introduced by them (tracked
+secret-looking files excluded from futures, workspace packages without built output, single-pass route
+precision, stat-dirty files in `git diff`, `--pathspec-from-file` portability, pytest detection mismatch);
+all fixed, with regression tests in `SecondReviewRegressionTest`. The with/without eval (v4) ran before this
+second round; unit tests, accuracy and the demo were re-run after it.

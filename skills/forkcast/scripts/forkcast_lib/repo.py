@@ -25,13 +25,19 @@ _SENSITIVE = re.compile(
     r"|[^/]*\.(pem|key|p12|pfx|keystore|jks|der|crt)"
     r"|id_(rsa|dsa|ecdsa|ed25519)[^/]*"
     r"|\.npmrc|\.pypirc|\.netrc|\.git-credentials"
-    r"|credentials(\.[^/]*)?"
-    r"|secrets?(\.[^/]*)?"
+    r"|credentials(\.(json|ya?ml|toml|ini|txt|cfg|conf))?"
+    r"|secrets?(\.(json|ya?ml|toml|ini|txt|cfg|conf))?"
     r"|[^/]*\.tfstate(\.backup)?"
     r")$",
     re.IGNORECASE,
 )
 _ENV_TEMPLATE = re.compile(r"(^|/)\.env\.(example|sample|template|dist|defaults)$", re.IGNORECASE)
+
+
+def tracked_files(root):
+    """Set of files tracked by git (empty outside git)."""
+    rc, out = git(root, "ls-files", "-z")
+    return set(out.split("\0")) - {""} if rc == 0 else set()
 
 
 def is_sensitive(rel: str) -> bool:
@@ -53,8 +59,8 @@ def run(cmd, cwd=None, input_bytes=None, timeout=60):
         return 127, str(exc)
 
 
-# Read-only git: no optional index refresh/locks, no fsmonitor hook from a repository's config.
-_GIT_SAFE = ["-c", "core.fsmonitor=false", "-c", "diff.autoRefreshIndex=false", "-c", "core.untrackedCache=false"]
+# Read-only git: GIT_OPTIONAL_LOCKS=0 keeps index refreshes in memory; no fsmonitor hook from repo config.
+_GIT_SAFE = ["-c", "core.fsmonitor=false", "-c", "core.untrackedCache=false"]
 
 
 def run_env(extra):
@@ -132,12 +138,12 @@ def _list_files(root: str, is_git: bool):
 def fingerprint(root: str, files) -> str:
     """Stat-based fingerprint of the given files (path, size, mtime). Cheap; used to prove isolation."""
     h = hashlib.sha256()
-    for meta in (".git/HEAD", ".git/index"):  # also notice commits, checkouts and staging in the user's repo
-        try:
-            st = os.stat(os.path.join(root, meta))
-            h.update(("%s\0%d\0%d\n" % (meta, st.st_size, st.st_mtime_ns)).encode())
-        except OSError:
-            pass
+    if os.path.exists(os.path.join(root, ".git")):
+        # commits, checkouts and staging in the user's repo (semantic: a `git status` refresh by an IDE
+        # rewrites .git/index without changing anything, so raw index stats would raise false alarms)
+        for args in (("rev-parse", "-q", "--verify", "HEAD"), ("symbolic-ref", "-q", "HEAD"),
+                     ("diff", "--cached", "--name-status", "-z")):
+            h.update(git(root, *args)[1].encode("utf-8", "replace") + b"\n")
     for rel in files:
         try:
             st = os.stat(os.path.join(root, rel))
@@ -201,7 +207,7 @@ _SECRET_PATTERNS = [
     re.compile(r"\bxox[abprs]-[A-Za-z0-9-]{10,}"),
     re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}"),
     re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
-    re.compile(r"(?i)[A-Z0-9_.-]*(password|passwd|secret|token|api[_-]?key|private[_-]?key)[A-Z0-9_]*['\"]?\s*[=:]\s*['\"]?[^\s'\",]{6,}"),
+    re.compile(r"(?i)(?<![A-Z0-9_.-])[A-Z0-9_.-]*(password|passwd|secret|token|api[_-]?key|private[_-]?key)[A-Z0-9_]*['\"]?\s*[=:]\s*['\"]?[^\s'\",]{6,}"),
     re.compile(r"(?i)\b[a-z][a-z0-9+.-]*://[^\s:/@]+:[^\s@/]+@"),
 ]
 

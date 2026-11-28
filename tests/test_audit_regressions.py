@@ -112,5 +112,62 @@ class AuditRegressionTest(unittest.TestCase):
             sandbox.load(tempfile.mkdtemp(), "../../tmp/x")
 
 
+class SecondReviewRegressionTest(unittest.TestCase):
+    def test_two_hop_route_chain(self):  # second review #3
+        d = helpers.make_repo({
+            "src/db.ts": "export const pool = 1;\nexport function query() {}\n",
+            "src/users/repo.ts": 'import { query } from "../db.ts";\nexport function find() { return query(); }\n',
+            "src/users/service.ts": 'import { find } from "./repo.ts";\nexport function getProfile() { return find(); }\n',
+            "src/server.ts": 'import { pool } from "./db.ts";\nimport { getProfile } from "./users/service.ts";\n'
+                             'app.get("/api/users/:id", () => getProfile());\napp.get("/api/health", () => pool);\n',
+            "web/profile.ts": 'fetch(`/api/users/${id}`);\n',
+        })
+        res = impact.analyze(graph.Project.load(d, use_cache=False), ["src/db.ts"])
+        self.assertIn("web/profile.ts", {t["file"] for t in res["transitive"]})
+        self.assertEqual(sorted(f["label"] for f in res["features"]),
+                         ["route GET /api/health", "route GET /api/users/:id"])
+
+    def test_tracked_secretish_files_are_copied_and_code_is_parsed(self):  # second review #1
+        d = helpers.make_repo({
+            "src/config/secrets.ts": "export const keyName = 'X';\n",
+            "src/app.ts": 'import { keyName } from "./config/secrets.ts";\n',
+            ".env.test": "API=http://localhost\n",
+            ":odd name.py": "X = 1\n",
+        })
+        with open(os.path.join(d, ".env.local"), "w") as f:
+            f.write("TOKEN=real\n")
+        p = graph.Project.load(d, use_cache=False)
+        self.assertIn("src/config/secrets.ts", {e["dst"] for e in p.deps["src/app.ts"]})
+        m = sandbox.create(p, name="tracked")
+        for rel in (".env.test", "src/config/secrets.ts", ":odd name.py"):
+            self.assertTrue(os.path.exists(os.path.join(m["tree"], rel)), rel)
+        self.assertFalse(os.path.exists(os.path.join(m["tree"], ".env.local")))
+        self.assertEqual(m["not_copied"], [".env.local"])
+        self.assertEqual(sandbox.patch_text(m), "")  # base commit holds exactly the copied files
+        sandbox.drop(p.root, "tracked")
+
+    def test_workspace_without_built_output_keeps_original_link(self):  # second review #2
+        d = helpers.make_repo({
+            ".gitignore": "node_modules/\ndist/\n",
+            "packages/ui/package.json": '{"name": "@acme/ui", "main": "dist/index.js"}',
+            "packages/ui/src/index.ts": "export const x = 1;\n",
+            "packages/core/package.json": '{"name": "@acme/core", "main": "src/index.js"}',
+            "packages/core/src/index.js": "module.exports = 1;\n",
+        })
+        os.makedirs(os.path.join(d, "packages/ui/dist"))
+        with open(os.path.join(d, "packages/ui/dist/index.js"), "w") as f:
+            f.write("module.exports = 1;\n")
+        os.makedirs(os.path.join(d, "node_modules/@acme"))
+        os.symlink(os.path.join(d, "packages/ui"), os.path.join(d, "node_modules/@acme/ui"))
+        os.symlink(os.path.join(d, "packages/core"), os.path.join(d, "node_modules/@acme/core"))
+        p = graph.Project.load(d, use_cache=False)
+        m = sandbox.create(p, name="ws")
+        real = lambda rel: os.path.realpath(os.path.join(m["tree"], rel))
+        self.assertEqual(real("node_modules/@acme/ui"), os.path.realpath(os.path.join(d, "packages/ui")))
+        self.assertEqual(real("node_modules/@acme/core"), os.path.realpath(os.path.join(m["tree"], "packages/core")))
+        self.assertTrue(any("@acme" not in n and "packages/ui" in n for n in m["notes"]))
+        sandbox.drop(p.root, "ws")
+
+
 if __name__ == "__main__":
     unittest.main()

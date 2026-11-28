@@ -79,6 +79,7 @@ and when you want a real test run without touching your working tree. See [bench
 ## Install
 
 Requires Python ≥ 3.8 and git. Nothing else: no packages, no server, no API key, no network.
+Context cost (`claude plugin details forkcast`): ~130 tokens per session, ~1.5 k when the skill fires.
 
 ```bash
 claude plugin marketplace add OWNER/forkcast
@@ -123,7 +124,7 @@ Project config (optional): `.forkcast.json` → `{"checks": ["npm test", "npx ts
 
 - Analysis never writes to your project; the index and futures live in `~/.cache/forkcast`
   (`FORKCAST_HOME` to move it).
-- Futures copy tracked and untracked files but **not ignored or secret ones** (your `.env` stays home),
+- Futures copy tracked and untracked files but **not ignored ones, nor untracked secrets** (your `.env` stays home),
   get their own git repository, and never touch yours. Every experiment reports whether the original changed.
 - Futures reuse your installed `node_modules`/`.venv` (mirrored or linked, not reinstalled). A test that
   writes inside an installed package writes into your original folder; Forkcast reports if they changed.
@@ -146,14 +147,14 @@ every test file independently, without Forkcast):
 The single static miss is the computed dynamic import; the probe finds it. Fixtures were written by the
 authors, so read these as a correctness check, not a real-world accuracy claim.
 
-Speed on synthetic TypeScript repositories (Apple M2, macOS 27, Python 3.9): 5,000 files indexed in 3.3 s
-cold, 0.36 s warm; an impact query on a hub with 372 dependents takes 0.07 s and fits in ~2.9 k
+Speed on synthetic TypeScript repositories (Apple M2, macOS 27, Python 3.9): 5,000 files indexed in 3.4 s
+cold, 0.41 s warm; an impact query on a hub with 372 dependents takes 0.08 s and fits in ~2.9 k
 characters, where those dependents' sources total ~577 k characters.
 
-With vs without the plugin (`claude plugin eval`, Claude Sonnet, 7 prompts, 1 run each): with Forkcast
-7/7 cases fully correct, without 5/7 — the two misses were files coupled only through git history. Total
-cost was the same ($0.51 vs $0.50); on a 29-file project Claude alone finds import and route dependents
-by reading everything. Per-case numbers, an earlier run where the plugin lost a case, and the fix:
+With vs without the plugin (`claude plugin eval`, Claude Sonnet, 7 prompts, two independent runs): with
+Forkcast 7/7 cases fully correct both times, without 5/7 both times — the misses were files coupled only
+through git history. Cost was equal to 7 % higher with the plugin; on a 29-file project Claude alone finds
+import and route dependents by reading everything. Per-case numbers, an earlier run where the plugin lost a case, and the fix:
 [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
 
 ## Compatibility
@@ -174,7 +175,8 @@ What it cannot see is listed in [LIMITS.md](skills/forkcast/reference/LIMITS.md)
 ```bash
 claude plugin uninstall forkcast@forkcast
 claude plugin marketplace remove forkcast
-rm -rf ~/.cache/forkcast        # index and futures (or your FORKCAST_HOME)
+rm -rf ~/.cache/forkcast                  # index and futures (or your FORKCAST_HOME)
+rm -rf ~/.claude/plugins/cache/forkcast   # plugin files Claude Code may keep after uninstall
 ```
 
 ## Learn more

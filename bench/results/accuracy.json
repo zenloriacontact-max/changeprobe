@@ -31,13 +31,13 @@
  "timing": {
   "acme-shop": {
    "targets": 16,
-   "static_seconds_total": 0.234,
-   "probe_seconds_total": 3.1
+   "static_seconds_total": 0.24,
+   "probe_seconds_total": 4.08
   },
   "inventory": {
    "targets": 10,
-   "static_seconds_total": 0.133,
-   "probe_seconds_total": 2.04
+   "static_seconds_total": 0.135,
+   "probe_seconds_total": 2.66
   }
  },
  "misses": [

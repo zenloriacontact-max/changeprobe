@@ -28,8 +28,9 @@
 - **Failure mapping:** runner output is parsed for pytest, unittest, jest, vitest, node:test (spec and
   TAP), mocha-style TAP, go test, cargo test and tsc. Test titles map to files only when the title is
   unique across test files. Unknown runners fall back to exit codes.
-- **Secrets:** files such as `.env`, keys and credentials are never read; output is redacted for common
-  token formats. Redaction is best effort.
+- **Secrets:** `.env*`, keys, certificates and credentials/secrets config files are never *read* by the
+  analysis (code files such as `secrets.ts` are parsed normally). Futures copy them only when git tracks
+  them. Output is redacted for common token formats; redaction is best effort.
 - **Project root** is the git top-level. Test commands are detected at that root (`package.json`
   scripts, pytest/unittest, go, cargo, Makefile); for a monorepo sub-package use `--check "<cmd>"` or
   `.forkcast.json`.

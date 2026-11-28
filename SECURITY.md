@@ -12,7 +12,7 @@
 
 - Forkcast never writes to the analysed project's files or its `.git` (read-only git calls run with
   `GIT_OPTIONAL_LOCKS=0`, no index refresh, no fsmonitor). Every experiment fingerprints the original
-  working tree (tracked and untracked files, `.git/HEAD`, `.git/index`) before and after and reports it.
+  working tree (tracked and untracked files, HEAD, branch and staged changes) before and after and reports it.
 - **Shared dependency folders.** Futures reuse your installed dependencies instead of reinstalling them:
   `node_modules` is mirrored as a folder of links (new files at its top level, such as tool caches, stay in
   the copy; workspace packages point at the copied sources), `.venv`/`venv` are linked. A test that writes
@@ -22,8 +22,9 @@
   access, exactly as if you ran them yourself. Do not run `verify`/`probe` on code you would not run.
 - Experiments do not receive environment variables that look like secrets or database URLs (tokens,
   keys, `DATABASE_URL`, cloud provider variables). `--keep-env` opts in.
-- Ignored files and secret files (`.env*`, keys, credentials) are not copied into futures, in git and
-  non-git projects; symlinks are copied only when they point inside the project.
+- Ignored files are not copied into futures. Secret-looking files (`.env*`, keys, credentials) are copied
+  only when git tracks them (you committed them, e.g. `.env.test`); untracked ones — and all of them outside
+  git — stay behind and are listed by `fork`. Symlinks are copied only when they point inside the project.
 - Output is redacted for common token formats (best effort).
 - Static analysis never executes anything from the repository. On Python < 3.11, Forkcast may re-run
   itself with a newer `python3.x` from your `PATH` (never from inside the analysed repository).

@@ -169,8 +169,10 @@ def cmd_fork(args):
          "Path: %s" % m["tree"],
          "Copied %d files in %.2fs; linked: %s" % (m["files"], m["copy_seconds"], ", ".join(m["linked_deps"]) or "none"),
          "Original project unchanged during copy: %s" % ("yes" if m["isolation"]["original_unchanged_during_fork"] else "NO"),
-         "Ignored files and secret files (.env*, keys, credentials) were not copied." +
-         (" Patch applied: %s" % m["patch"] if m["patch"] else ""),
+         "Ignored files were not copied" + (
+             "; secret-looking untracked files left behind: %s" % ", ".join(m["not_copied"][:6])
+             if m.get("not_copied") else "") + "." + (" Patch applied: %s" % m["patch"] if m["patch"] else ""),
+         ] + ["Note: %s" % n for n in m.get("notes", [])] + [
          "", "Change it with `forkcast edit %s <file> --old ... --new ...`, `forkcast write %s <file> < content`"
              " or `forkcast apply %s <patch|->` (or edit files under the path above). Never edit the original."
              % (m["name"], m["name"], m["name"]),
@@ -239,10 +241,16 @@ def cmd_probe(args):
             try:
                 cmp = sandbox.experiment(proj, m, checks, timeout=args.timeout, keep_env=args.keep_env)
             except sandbox.FutureError as exc:
+                cmp = None
                 results.append({"file": rel, "mode": args.mode, "status": "error", "error": str(exc)})
-                continue
-            finally:
+            try:
                 sandbox.restore(m, rel)
+            except sandbox.FutureError as exc:
+                results.append({"file": rel, "mode": args.mode, "status": "error",
+                                "error": "%s; remaining files were not probed" % exc})
+                break
+            if cmp is None:
+                continue
             ids = [f["id"] for f in cmp["new_failures"]]
             failing = checks_mod.failure_files(ids, proj.tests, proj.root)
             mapped = {i for i in ids if checks_mod.failure_files([i], proj.tests, proj.root)}

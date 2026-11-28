@@ -29,6 +29,9 @@ def to_rel(project, path):
     if os.path.isabs(path):
         cands.append(os.path.relpath(os.path.realpath(path), project.root))
     else:
+        origin = getattr(project, "origin", None)
+        if origin and os.path.isdir(origin):
+            cands.append(os.path.relpath(os.path.realpath(os.path.join(origin, path)), project.root))
         cands.append(os.path.relpath(os.path.realpath(os.path.join(os.getcwd(), path)), project.root))
         cands.append(path)
     for c in cands:
@@ -195,7 +198,7 @@ def analyze(project, raw_targets, mode="change", history=None, max_depth=None):
             if e["src"] in direct_files:
                 start_edges.setdefault(e["src"], []).append(e)
     seen = project.dependents(sorted(direct_files | (fileset - set(route_only))), kinds=kinds, max_depth=max_depth,
-                              start_edges=start_edges)
+                              start_edges=start_edges, targets=fileset)
     for f, (depth, e) in sorted(seen.items(), key=lambda kv: (kv[1][0], kv[0])):
         if f in direct_files or f in fileset:
             continue
@@ -222,19 +225,13 @@ def analyze(project, raw_targets, mode="change", history=None, max_depth=None):
 
     # features / entry points -----------------------------------------------------------------
     feats = []
-    reached_by = {}
-    for f, edges in start_edges.items():
-        reached_by[f] = edges
-    for f, (_, e) in seen.items():
-        reached_by.setdefault(f, []).append(e)
+    reached = fileset | affected
     for f in sorted(fileset | affected):
         if f in project.test_set:
             continue
         used = None
-        if f not in fileset and f in reached_by:
-            locals_ = set()
-            for e in reached_by[f]:
-                locals_ |= project.edge_locals(e)
+        if f not in fileset:
+            locals_ = project.bindings_into(f, reached)
             used = project.routes_using(f, locals_) if locals_ else None
         for label in project.entries.get(f, []):
             if used is not None and label.startswith("route "):

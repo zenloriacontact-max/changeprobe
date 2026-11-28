@@ -160,7 +160,9 @@ class Project:
         files = repo.list_files(root, is_git)
         cache_dir = repo.project_cache_dir(root)
         records, stats = index_mod.load_index(root, files, cache_dir, use_cache=use_cache)
-        return cls(root, is_git, files, records, stats, cache_dir)
+        proj = cls(root, is_git, files, records, stats, cache_dir)
+        proj.origin = os.path.abspath(path)  # targets given relative to -C resolve from there
+        return proj
 
     # ------------------------------------------------------------------ build
     def _build(self):
@@ -572,29 +574,27 @@ class Project:
     def edge_locals(self, e):
         return {n[1] for n in e.get("names") or [] if n[1] and n[1] != "*"}
 
-    def dependents(self, starts, kinds=RUNTIME_KINDS, max_depth=None, start_edges=None):
-        """Reverse BFS. Returns {file: (depth, via_edge)} excluding starts.
+    def bindings_into(self, node, reached):
+        """Names `node` imports from any file in `reached`."""
+        out = set()
+        for e in self.deps.get(node, []):
+            if e["dst"] in reached:
+                out |= self.edge_locals(e)
+        return out
 
-        Route precision: when a server file was reached through an import of bindings L, an HTTP
-        client of that file is followed only if the route it calls has a handler that mentions L
-        (when at least one route does). `start_edges` gives the reaching edges for start files.
-        """
+    def _bfs(self, starts, kinds, max_depth, reached=None):
         seen = {}
-        reach = {s: list((start_edges or {}).get(s, [])) for s in starts}
         frontier = list(starts)
-        depth = 0
         start_set = set(starts)
+        depth = 0
         while frontier and (max_depth is None or depth < max_depth):
             depth += 1
             nxt = []
             for node in frontier:
-                came = list(reach.get(node) or [])
-                reached = start_set | set(seen)
-                came += [e for e in self.deps.get(node, []) if e["dst"] in reached and e not in came]
-                locals_ = set()
-                for ce in came:
-                    locals_ |= self.edge_locals(ce)
-                allowed = self.routes_using(node, locals_) if locals_ else None
+                allowed = None
+                if reached is not None:
+                    locals_ = self.bindings_into(node, reached)
+                    allowed = self.routes_using(node, locals_) if locals_ else None
                 for e in self.rdeps.get(node, []):
                     if e["kind"] not in kinds:
                         continue
@@ -607,6 +607,17 @@ class Project:
                     nxt.append(s)
             frontier = nxt
         return seen
+
+    def dependents(self, starts, kinds=RUNTIME_KINDS, max_depth=None, start_edges=None, targets=None):
+        """Reverse BFS. Returns {file: (depth, via_edge)} excluding starts.
+
+        Route precision, in two passes: first everything reachable; then an HTTP client of a server file is
+        followed only if the route it calls has a handler mentioning a name the server imports from that
+        reachable set (when at least one of its routes does). `start_edges` is kept for API compatibility.
+        """
+        full = self._bfs(starts, kinds, max_depth)
+        reached = set(starts) | set(full) | set(targets or ())
+        return self._bfs(starts, kinds, max_depth, reached=reached)
 
     def path_to(self, seen, node):
         """Chain node -> ... -> start using the BFS parents."""

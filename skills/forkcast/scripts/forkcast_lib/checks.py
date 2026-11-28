@@ -121,7 +121,7 @@ def detect(root):
             except OSError:
                 pass
         wants_pytest = "pytest" in blob or os.path.exists(os.path.join(root, "conftest.py"))
-        if wants_pytest and _pytest_installed(root, py):
+        if wants_pytest:  # the project asks for pytest: use it; a missing install shows up as an error, not a pass
             checks.append({"name": "pytest", "cmd": "%s -m pytest -q -rfE -p no:cacheprovider" % py,
                            "runner": "pytest"})
         elif has_py_tests or py_markers:
@@ -251,7 +251,7 @@ def run_check(check, cwd, timeout=DEFAULT_TIMEOUT, keep_env=False):
         status = "pass" if rc == 0 else ("fail" if failures else "error")
     return {"name": check["name"], "cmd": check["cmd"], "status": status, "rc": rc,
             "seconds": round(time.time() - t0, 2), "failures": failures,
-            "tail": repo.redact(text)[-3000:]}
+            "tail": repo.redact(text[-6000:])[-3000:]}
 
 
 def compare(base_runs, new_runs):
