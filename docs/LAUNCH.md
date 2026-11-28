@@ -18,7 +18,7 @@
 > - `fork` / `verify` — try the change in an isolated copy and diff your real test results against an untouched baseline. The original project is fingerprinted before and after.
 > - `probe` — break a file in a copy and see which tests really depend on it at runtime, including dependencies static analysis cannot see.
 >
-> Zero dependencies (Python ≥ 3.8 standard library). JavaScript/TypeScript and Python import graphs; history, text and experiments for every language. Tested on macOS; Linux CI configured. See BENCHMARKS.md for honest numbers and LIMITS.md for what it cannot see.
+> Zero dependencies (Python ≥ 3.8 standard library). JavaScript/TypeScript and Python import graphs; history, text and experiments for every language. Tested on macOS and Linux (CI); Windows experimental. See BENCHMARKS.md for honest numbers and LIMITS.md for what it cannot see.
 
 ## Community post (Show HN / r/ClaudeAI / r/ClaudeCode)
 
@@ -42,7 +42,7 @@
 1. ~~Confirm the name and owner~~ — done 2026-11-28: **Forkcast**, `zenloriacontact-max/forkcast`.
 2. Confirm the copyright line in `LICENSE` ("Forkcast contributors").
 3. ~~Create the repository, push `main`, CI green~~ — done 2026-11-28 (Linux + macOS green, Windows experimental).
-4. Tag `v0.1.0`, publish the release notes above.
+4. ~~Tag `v0.1.0`, publish the release~~ — done 2026-11-28.
 5. Optionally submit to plugin directories / awesome lists.
 
 ## Exact publish commands (run only after the owner's explicit go)

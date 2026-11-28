@@ -7,6 +7,6 @@ Forkcast answers "what happens if I change X?" for Claude Code with evidence ins
 - `fork` / `verify` — try the change in an isolated copy and diff your real test results against an untouched baseline. The original project is fingerprinted before and after.
 - `probe` — break a file in a copy and see which tests really depend on it at runtime, including dependencies static analysis cannot see.
 
-Zero dependencies (Python ≥ 3.8 standard library). JavaScript/TypeScript and Python import graphs; history, text and experiments for every language. Tested on macOS; Linux CI configured. See BENCHMARKS.md for honest numbers and LIMITS.md for what it cannot see.
+Zero dependencies (Python ≥ 3.8 standard library). JavaScript/TypeScript and Python import graphs; history, text and experiments for every language. Tested on macOS and Linux (CI); Windows experimental. See BENCHMARKS.md for honest numbers and LIMITS.md for what it cannot see.
 
 Benchmarks: docs/BENCHMARKS.md · Limits: skills/forkcast/reference/LIMITS.md · Security: SECURITY.md
