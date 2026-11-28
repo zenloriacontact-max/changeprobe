@@ -44,3 +44,14 @@
 3. Create the remote repository, push `main`, check CI is green on Linux.
 4. Tag `v0.1.0`, publish the release notes above.
 5. Optionally submit to plugin directories / awesome lists.
+
+## Exact publish commands (run only after the owner's explicit go)
+```bash
+cd ~/projet/forkcast
+gh repo create zenloriacontact-max/forkcast --public --source . --remote origin --push \
+  --description "Predict before you change. Evidence-backed impact analysis and isolated what-if experiments for Claude Code."
+gh repo edit zenloriacontact-max/forkcast --add-topic claude-code,claude-code-plugin,agent-skills,impact-analysis,blast-radius,regression-testing,test-selection,static-analysis,refactoring,developer-tools
+gh run watch --repo zenloriacontact-max/forkcast        # CI must be green before the release
+git tag v0.1.0 && git push origin v0.1.0
+gh release create v0.1.0 --repo zenloriacontact-max/forkcast --title "Forkcast 0.1.0" --notes-file docs/release-notes-0.1.0.md
+```
