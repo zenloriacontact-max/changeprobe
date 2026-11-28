@@ -7,13 +7,13 @@ All numbers below were produced on 2026-11-28 on an Apple M2 (macOS 27, Python 3
 
 Question: *if this file breaks, which test files fail?*
 
-- **Ground truth** (independent of Forkcast): each non-test source file of the two fixtures
+- **Ground truth** (independent of ChangeProbe): each non-test source file of the two fixtures
   (`bench/fixtures/acme-shop` TypeScript, `bench/fixtures/inventory` Python) is replaced by a stub that
   throws on load in a scratch copy, then **every test file is run on its own** (`node --test <file>`,
   `python -m unittest <module>`). 26 files.
 - **grep**: test files whose text contains the file's name (a quick manual search).
-- **static**: `forkcast impact --delete` → tests that reach it (no execution).
-- **probe**: `forkcast probe` (runs the suite once per broken file in a future).
+- **static**: `changeprobe impact --delete` → tests that reach it (no execution).
+- **probe**: `changeprobe probe` (runs the suite once per broken file in a future).
 
 | predictor | precision | recall | exact per file | false positives | missed |
 |---|---|---|---|---|---|
@@ -24,7 +24,7 @@ Question: *if this file breaks, which test files fail?*
 Static missed exactly one link: `src/plugins/slack.ts`, loaded through `import(PLUGIN_DIR + name + ".ts")`.
 Static analysis reports that zone as *unknown*; the probe measured it.
 
-Caveats: the fixtures were written by the Forkcast authors to contain known couplings. This benchmark
+Caveats: the fixtures were written by the ChangeProbe authors to contain known couplings. This benchmark
 proves the machinery is correct on them; it does not measure real-world recall. Total time: static
 0.36 s for 26 queries, probe 5.1 s for 26 experiments.
 
@@ -39,7 +39,7 @@ files). "dependents' source" is what a reader would open to answer the same ques
 | 2,000 | 5,450 | 1.39 s | 0.16 s | 0.035 s | 330 | 3,120 | 528,964 |
 | 5,000 | 13,625 | 3.39 s | 0.41 s | 0.079 s | 372 | 2,909 | 577,073 |
 
-Real private repositories (read-only `forkcast map`, names withheld, fingerprints unchanged before/after):
+Real private repositories (read-only `changeprobe map`, names withheld, fingerprints unchanged before/after):
 
 | repo | files | code files | index time | dynamic imports | unresolved imports | unparsable |
 |---|---|---|---|---|---|---|
@@ -49,15 +49,15 @@ Real private repositories (read-only `forkcast map`, names withheld, fingerprint
 
 The real-repo runs found two bugs that were fixed before release: folder references such as
 `new URL(".", import.meta.url)` counted as unresolved imports, and Python files using syntax newer than
-the running interpreter lost their exports (Forkcast now re-runs itself with a newer `python3.x` from PATH
+the running interpreter lost their exports (ChangeProbe now re-runs itself with a newer `python3.x` from PATH
 when available and has a richer regex fallback).
 
 ## Context cost of the plugin itself
 
-`claude plugin details forkcast` (Claude Code 2.1.331): ~128 tokens always-on (the skill description),
+`claude plugin details changeprobe` (Claude Code 2.1.331): ~128 tokens always-on (the skill description),
 ~1.5 k tokens each time the skill fires (SKILL.md). Reports are capped (typically 1–4 k characters).
 
-## 3. Claude Code with vs without Forkcast — `claude plugin eval`
+## 3. Claude Code with vs without ChangeProbe — `claude plugin eval`
 
 Seven realistic prompts on the fixtures (`evals/`), each run once with the plugin and once without
 (Claude Sonnet, Claude Code 2.1.331, same tools granted to both arms: Bash, Read, Grep, Glob, Edit, Write,
@@ -88,12 +88,12 @@ Totals: 43 / 45 turns, **$0.50 / $0.47** (+7 % with the plugin), 115 s / 116 s. 
 (not in `dynamic-plugin-delete`, which Claude answered correctly anyway). Raw: `bench/results/eval-v4.json`.
 
 What this shows, and what it does not:
-- Forkcast's measurable edge on these fixtures is **history-based coupling** (co-changed files with no code
+- ChangeProbe's measurable edge on these fixtures is **history-based coupling** (co-changed files with no code
   link): Claude alone missed it in both cases in v3 and again in v4; in v2, once out of two.
 - On a 29-file project, Claude alone already finds import and route dependents by reading everything;
-  there Forkcast reaches the answer in slightly fewer turns but is **not cheaper**: total cost was equal (v3)
+  there ChangeProbe reaches the answer in slightly fewer turns but is **not cheaper**: total cost was equal (v3)
   to 7 % higher (v4). Expect the gap to grow with repository size; this benchmark does not prove that yet.
-- For the simulation case, Claude alone also succeeded (how it ran the tests was not inspected); Forkcast took more
+- For the simulation case, Claude alone also succeeded (how it ran the tests was not inspected); ChangeProbe took more
   turns. Its advantage there is the isolation proof and baseline comparison, not the score.
 - One run per arm per case is a small sample. Treat single-case differences as indicative.
 
@@ -101,5 +101,5 @@ What this shows, and what it does not:
 - v1 was invalid: the eval sandbox denied the `Skill` tool and git, so the plugin never ran.
 - v2 (Skill and git allowed): with 0.89 vs without 0.95 overall. The plugin **lost** the simulation case:
   editing a future outside the workspace with the Edit tool was denied in non-interactive mode. Fix:
-  `forkcast edit/write/apply` change futures through the CLI (path-checked), shipped before v3.
+  `changeprobe edit/write/apply` change futures through the CLI (path-checked), shipped before v3.
   Raw results: `bench/results/eval-v2.json`, `bench/results/eval-v3.json`.

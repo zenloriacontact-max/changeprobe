@@ -3,7 +3,7 @@
 Extracts import edges, exports, env-var reads, HTTP route definitions, HTTP client calls and
 dynamic-import zones. It is deliberately a lexer-level approach: robust to syntax the project's
 own toolchain accepts (JSX, TS, Vue/Svelte script blocks) and dependency-free. Known limits are
-documented in skills/forkcast/reference/LIMITS.md.
+documented in skills/changeprobe/reference/LIMITS.md.
 """
 from __future__ import annotations
 

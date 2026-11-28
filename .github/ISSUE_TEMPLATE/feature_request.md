@@ -4,7 +4,7 @@ about: Suggest a new kind of dependency, language, or workflow
 labels: enhancement
 ---
 
-**The question you want Forkcast to answer**
+**The question you want ChangeProbe to answer**
 
 **Why existing output is not enough** (paste a report if relevant)
 

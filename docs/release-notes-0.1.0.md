@@ -1,6 +1,6 @@
-**Forkcast 0.1.0 — predict before you change**
+**Forkcast 0.1.0 — predict before you change** (the project is now ChangeProbe)
 
-Forkcast answers "what happens if I change X?" for Claude Code with evidence instead of guesses.
+ChangeProbe answers "what happens if I change X?" for Claude Code with evidence instead of guesses.
 
 - `impact` — dependents, tests, features and hidden couplings of a file, symbol, package, env var or route.
 - `diff` — what your working tree, branch or PR breaks: removed exports still imported, routes still called, undocumented env vars, files you usually change together but forgot.
@@ -9,4 +9,4 @@ Forkcast answers "what happens if I change X?" for Claude Code with evidence ins
 
 Zero dependencies (Python ≥ 3.8 standard library). JavaScript/TypeScript and Python import graphs; history, text and experiments for every language. Tested on macOS and Linux (CI); Windows experimental. See BENCHMARKS.md for honest numbers and LIMITS.md for what it cannot see.
 
-Benchmarks: docs/BENCHMARKS.md · Limits: skills/forkcast/reference/LIMITS.md · Security: SECURITY.md
+Benchmarks: docs/BENCHMARKS.md · Limits: skills/changeprobe/reference/LIMITS.md · Security: SECURITY.md

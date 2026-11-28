@@ -1,1 +1,1 @@
-# Inventory (Forkcast fixture)
+# Inventory (ChangeProbe fixture)

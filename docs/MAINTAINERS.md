@@ -5,8 +5,8 @@ Read this first if you are a new session or contributor picking the project up.
 ## Layout
 ```
 .claude-plugin/        plugin.json, marketplace.json (repo = plugin = marketplace), icon.png
-skills/forkcast/       SKILL.md (what Claude reads), reference/LIMITS.md, scripts/forkcast.py (entry)
-  scripts/forkcast_lib repo, index, lang_js, lang_py, graph, history, refs, impact, changes,
+skills/changeprobe/       SKILL.md (what Claude reads), reference/LIMITS.md, scripts/changeprobe.py (entry)
+  scripts/changeprobe_lib repo, index, lang_js, lang_py, graph, history, refs, impact, changes,
                        checks, sandbox, report, cli
 tests/                 unittest suite (python3 -m unittest discover -s . -t . from tests/)
 bench/                 fixtures/ (2 projects), make_fixture.py (scripted git history), accuracy.py, perf.py
@@ -15,13 +15,14 @@ docs/                  HOW-IT-WORKS, BENCHMARKS, RESEARCH, LAUNCH, this file
 ```
 
 ## Decisions (with reasons)
-- **Name Forkcast, not Time Machine** (2026-11-28): "time-machine" is an existing Claude Code plugin, a
-  popular PyPI package and an Apple trademark. Pending owner approval.
+- **Name ChangeProbe** (2026-11-28): "Time Machine" collided with an existing Claude Code plugin, a PyPI
+  package and an Apple trademark; the first public name "Forkcast" was crowded too. ChangeProbe had no
+  GitHub, PyPI, npm or web use on that date. Old URLs redirect from zenloriacontact-max/forkcast.
 - **Plugin + skill + stdlib CLI, no MCP server**: nothing to install or keep running; the skill folder also
   works alone (Agent Skills layout). MCP would add a process and a dependency for no measured gain.
 - **Lexical JS/TS parsing, `ast` for Python**: zero dependencies beats tree-sitter's precision for v0.1;
   accuracy is measured on fixtures and real repos instead of assumed.
-- **Cache outside the project** (`~/.cache/forkcast`): analysis must never write into the repo.
+- **Cache outside the project** (`~/.cache/changeprobe`): analysis must never write into the repo.
 - **Futures copy the working tree** (not `git worktree`): uncommitted and untracked work is included and the
   user's `.git` is never touched. `node_modules` is mirrored as links (workspaces re-pointed), `.venv` linked.
 - **Experiments withhold secret-looking env vars by default**: a test run must not reach a real database.

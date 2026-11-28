@@ -62,7 +62,7 @@ def _pytest_installed(root, py):
 
 def detect(root):
     """Return [{name, cmd, runner}] — the project's own commands, never invented ones. Executes nothing."""
-    cfg = os.path.join(root, ".forkcast.json")
+    cfg = os.path.join(root, ".changeprobe.json")
     if os.path.exists(cfg):
         try:
             with open(cfg, encoding="utf-8") as f:
@@ -165,7 +165,7 @@ def _env(cwd, keep_env=False):
         for k in withheld_env():
             env.pop(k, None)  # experiments must not reach real databases or paid APIs by accident
     env.update({"CI": "1", "NO_COLOR": "1", "FORCE_COLOR": "0", "PYTHONDONTWRITEBYTECODE": "1",
-                "FORKCAST_EXPERIMENT": "1", "NODE_DISABLE_COLORS": "1"})
+                "CHANGEPROBE_EXPERIMENT": "1", "NODE_DISABLE_COLORS": "1"})
     paths = [cwd] + ([os.path.join(cwd, "src")] if os.path.isdir(os.path.join(cwd, "src")) else [])
     if env.get("PYTHONPATH"):
         paths.append(env["PYTHONPATH"])

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Accuracy benchmark: which tests really break when a file breaks?
 
-For every non-test source file of each fixture, ground truth is measured independently of Forkcast:
+For every non-test source file of each fixture, ground truth is measured independently of ChangeProbe:
 the file is replaced by a stub that throws on load in a scratch copy, and every test file is run on
 its own. Three predictors are then scored against that truth:
 
   grep      test files whose text mentions the file's name (what a quick manual search finds)
-  static    `forkcast impact --delete` -> "Tests that reach it" (no execution)
-  probe     `forkcast probe` (executed in a future)
+  static    `changeprobe impact --delete` -> "Tests that reach it" (no execution)
+  probe     `changeprobe probe` (executed in a future)
 
     python3 bench/accuracy.py [--json results.json]
 """
@@ -21,12 +21,12 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-sys.path.insert(0, os.path.join(HERE, "..", "skills", "forkcast", "scripts"))
-os.environ.setdefault("FORKCAST_HOME", tempfile.mkdtemp(prefix="forkcast-bench-home-"))
+sys.path.insert(0, os.path.join(HERE, "..", "skills", "changeprobe", "scripts"))
+os.environ.setdefault("CHANGEPROBE_HOME", tempfile.mkdtemp(prefix="changeprobe-bench-home-"))
 
 import make_fixture  # noqa: E402
-from forkcast_lib import graph, impact, sandbox  # noqa: E402
-from forkcast_lib import checks as checks_mod  # noqa: E402
+from changeprobe_lib import graph, impact, sandbox  # noqa: E402
+from changeprobe_lib import checks as checks_mod  # noqa: E402
 
 STUB = {".ts": 'throw new Error("bench: broken");\nexport {};\n', ".py": 'raise RuntimeError("bench: broken")\n'}
 
@@ -118,7 +118,7 @@ def main():
     misses = [{"target": r["target"], "method": k, "missed": sorted(r["truth"] - r[k]),
                "extra": sorted(r[k] - r["truth"])}
               for r in all_rows for k in ("static", "probe") if r[k] != r["truth"]]
-    print("# Forkcast accuracy benchmark (%d broken files, 2 fixtures)\n" % len(all_rows))
+    print("# ChangeProbe accuracy benchmark (%d broken files, 2 fixtures)\n" % len(all_rows))
     print("| predictor | precision | recall | exact per file | false positives | missed |")
     print("|---|---|---|---|---|---|")
     for k, s in summary.items():

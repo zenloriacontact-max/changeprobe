@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/icon.svg" width="88" alt=""></p>
 
-<h1 align="center">Forkcast</h1>
+<h1 align="center">ChangeProbe</h1>
 <p align="center"><b>Predict before you change.</b><br>
 Evidence-backed impact analysis and isolated what-if experiments for Claude Code.</p>
 
@@ -10,7 +10,7 @@ Coding agents edit well and foresee poorly. The bug is rarely in the file being 
 frontend that calls the route you renamed, the plugin loaded through a computed `import()`, the migration
 that always changes with `db.ts`, the env var another service also reads.
 
-Forkcast gives Claude a deterministic answer **before** the edit:
+ChangeProbe gives Claude a deterministic answer **before** the edit:
 
 - **Ripple** — every file, test and feature that depends on a file, symbol, package, env var or route,
   with the exact import line and the path that links it.
@@ -28,10 +28,10 @@ Risk is a set of named rules with reasons, never an invented score.
 
 You ask Claude: *"I want to rename `/api/users/:id` to `/api/profile/:id`. What breaks?"*
 Nothing imports `src/server.ts` from the frontend, so a search for importers finds nothing.
-Forkcast tries the change in a future (real output, trimmed):
+ChangeProbe tries the change in a future (real output, trimmed):
 
 ```
-# Forkcast · experiment: future `route-rename`
+# ChangeProbe · experiment: future `route-rename`
 **Result: BROKE — new failures caused by the change** [run]
 Isolation: original project UNCHANGED during the experiment (29 files fingerprinted)
 - tests `npm test --silent`: pass → fail (0.2s)
@@ -39,7 +39,7 @@ Isolation: original project UNCHANGED during the experiment (29 files fingerprin
 ## Prediction vs experiment
 - predicted and confirmed: test/web.test.ts
 
-# Forkcast · changes (future route-rename vs its base)
+# ChangeProbe · changes (future route-rename vs its base)
 **Risk: HIGH**
 - C1 [high] 1 reference(s) break: removed export, deleted file or removed route still used
 - C2 [medium] 1 file(s) that usually change together were not changed
@@ -52,7 +52,7 @@ Isolation: original project UNCHANGED during the experiment (29 files fingerprin
 And a dependency no import graph can see:
 
 ```
-$ forkcast probe src/plugins/slack.ts
+$ changeprobe probe src/plugins/slack.ts
 ## src/plugins/slack.ts (break) — BROKE
 - runtime dependents (tests that failed): test/plugins.test.ts [run]
 - static prediction: none
@@ -62,7 +62,7 @@ Isolation: original project UNCHANGED.
 
 ## What it adds to Claude Code alone
 
-| | Claude Code alone | With Forkcast |
+| | Claude Code alone | With ChangeProbe |
 |---|---|---|
 | Who imports X | grep + reading files | full reverse graph with import lines, cached, in milliseconds |
 | Indirect dependents | as far as the reading goes | complete transitive ripple with the path for each file |
@@ -73,22 +73,22 @@ Isolation: original project UNCHANGED.
 | Confidence | prose | evidence class per claim, named risk rules |
 
 Honest note: on small, well-named projects Claude Code alone already does most of this by reading
-files. Forkcast matters most on larger codebases, on couplings that live in git history or HTTP calls,
+files. ChangeProbe matters most on larger codebases, on couplings that live in git history or HTTP calls,
 and when you want a real test run without touching your working tree. See [benchmarks](docs/BENCHMARKS.md).
 
 ## Install
 
 Requires Python ≥ 3.8 and git. Nothing else: no packages, no server, no API key, no network.
-Context cost (`claude plugin details forkcast`): ~130 tokens per session, ~1.5 k when the skill fires.
+Context cost (`claude plugin details changeprobe`): ~130 tokens per session, ~1.5 k when the skill fires.
 
 ```bash
-claude plugin marketplace add zenloriacontact-max/forkcast
-claude plugin install forkcast@forkcast
+claude plugin marketplace add zenloriacontact-max/changeprobe
+claude plugin install changeprobe@changeprobe
 ```
 
-Inside a session the same works with `/plugin marketplace add zenloriacontact-max/forkcast`.
-Skill only (any Agent Skills client): copy `skills/forkcast/` into `~/.claude/skills/`.
-CLI only: `python3 skills/forkcast/scripts/forkcast.py --help`.
+Inside a session the same works with `/plugin marketplace add zenloriacontact-max/changeprobe`.
+Skill only (any Agent Skills client): copy `skills/changeprobe/` into `~/.claude/skills/`.
+CLI only: `python3 skills/changeprobe/scripts/changeprobe.py --help`.
 
 ## Use
 
@@ -100,7 +100,7 @@ Just ask. Claude picks the depth:
 - "Compare these two ways to split the users module." → two futures → `verify` each → `compare`
 - "Is anything loading this file dynamically?" → `probe`
 
-Or call it directly with `/forkcast:forkcast <target>`.
+Or call it directly with `/changeprobe:changeprobe <target>`.
 
 | Command | Purpose |
 |---|---|
@@ -112,20 +112,20 @@ Or call it directly with `/forkcast:forkcast <target>`.
 | `verify NAME` | baseline vs future on your checks; `--repeat 2` separates flaky failures |
 | `probe FILE…` | break each file in a copy, compare runtime dependents with the static prediction |
 | `compare A B…` | blast radius and test outcome of several futures side by side |
-| `futures`, `patch NAME`, `drop NAME` | list, export as a diff, delete Forkcast's own copies |
+| `futures`, `patch NAME`, `drop NAME` | list, export as a diff, delete ChangeProbe's own copies |
 | `doctor` | environment and detected test commands |
 
 Common flags: `--json`, `--full`, `-C <dir>`, `--check "<cmd>"`, `--timeout`.
-Project config (optional): `.forkcast.json` → `{"checks": ["npm test", "npx tsc --noEmit"]}`.
+Project config (optional): `.changeprobe.json` → `{"checks": ["npm test", "npx tsc --noEmit"]}`.
 
 ## Safety and privacy
 
-- Analysis never writes to your project; the index and futures live in `~/.cache/forkcast`
-  (`FORKCAST_HOME` to move it).
+- Analysis never writes to your project; the index and futures live in `~/.cache/changeprobe`
+  (`CHANGEPROBE_HOME` to move it).
 - Futures copy tracked and untracked files but **not ignored ones, nor untracked secrets** (your `.env` stays home),
   get their own git repository, and never touch yours. Every experiment reports whether the original changed.
 - Futures reuse your installed `node_modules`/`.venv` (mirrored or linked, not reinstalled). A test that
-  writes inside an installed package writes into your original folder; Forkcast reports if they changed.
+  writes inside an installed package writes into your original folder; ChangeProbe reports if they changed.
 - Experiments run your own test commands with your user rights — file isolation, not a security sandbox.
   Secret-looking env vars (tokens, keys, DB URLs) are withheld unless you pass `--keep-env`.
 - Secret files are never read; output is redacted for common token formats.
@@ -134,13 +134,13 @@ Project config (optional): `.forkcast.json` → `{"checks": ["npm test", "npx ts
 ## Benchmarks (reproducible)
 
 Ground truth on the bundled fixtures (26 source files each broken in turn; truth measured by running
-every test file independently, without Forkcast):
+every test file independently, without ChangeProbe):
 
 | predictor | precision | recall | exact per file |
 |---|---|---|---|
 | grep for the file name in tests | 0.78 | 0.34 | 10/26 |
-| `forkcast impact` (static, no execution) | 1.00 | 0.98 | 25/26 |
-| `forkcast probe` (executed) | 1.00 | 1.00 | 26/26 |
+| `changeprobe impact` (static, no execution) | 1.00 | 0.98 | 25/26 |
+| `changeprobe probe` (executed) | 1.00 | 1.00 | 26/26 |
 
 The single static miss is the computed dynamic import; the probe finds it. Fixtures were written by the
 authors, so read these as a correctness check, not a real-world accuracy claim.
@@ -150,7 +150,7 @@ cold, 0.41 s warm; an impact query on a hub with 372 dependents takes 0.08 s and
 characters, where those dependents' sources total ~577 k characters.
 
 With vs without the plugin (`claude plugin eval`, Claude Sonnet, 7 prompts, two independent runs): with
-Forkcast 7/7 cases fully correct both times, without 5/7 both times — the misses were files coupled only
+ChangeProbe 7/7 cases fully correct both times, without 5/7 both times — the misses were files coupled only
 through git history. Cost was equal to 7 % higher with the plugin; on a 29-file project Claude alone finds
 import and route dependents by reading everything. Per-case numbers, an earlier run where the plugin lost a case, and the fix:
 [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
@@ -166,15 +166,15 @@ import and route dependents by reading everything. Per-case numbers, an earlier 
 | Any language | git co-change, text mentions, experiments, probe |
 | Test output parsing | pytest, unittest, jest, vitest, node:test, TAP, go test, cargo, tsc |
 
-What it cannot see is listed in [LIMITS.md](skills/forkcast/reference/LIMITS.md).
+What it cannot see is listed in [LIMITS.md](skills/changeprobe/reference/LIMITS.md).
 
 ## Uninstall
 
 ```bash
-claude plugin uninstall forkcast@forkcast
-claude plugin marketplace remove forkcast
-rm -rf ~/.cache/forkcast                  # index and futures (or your FORKCAST_HOME)
-rm -rf ~/.claude/plugins/cache/forkcast   # plugin files Claude Code may keep after uninstall
+claude plugin uninstall changeprobe@changeprobe
+claude plugin marketplace remove changeprobe
+rm -rf ~/.cache/changeprobe                  # index and futures (or your CHANGEPROBE_HOME)
+rm -rf ~/.claude/plugins/cache/changeprobe   # plugin files Claude Code may keep after uninstall
 ```
 
 ## Learn more

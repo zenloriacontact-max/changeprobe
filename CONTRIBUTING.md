@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping. Forkcast has three rules that every change must keep:
+Thanks for helping. ChangeProbe has three rules that every change must keep:
 
 1. **Standard library only.** No runtime dependencies. Python ≥ 3.8 syntax.
 2. **Never write to the analysed project.** Experiments happen in futures, nowhere else.
@@ -10,7 +10,7 @@ Thanks for helping. Forkcast has three rules that every change must keep:
 ## Setup
 
 ```bash
-git clone <your fork> && cd forkcast
+git clone <your fork> && cd changeprobe
 cd tests && python3 -m unittest discover -s . -t .
 ```
 
@@ -24,12 +24,12 @@ python3 bench/perf.py              # indexing and query speed on synthetic repos
 claude plugin eval . --scaffold --allow-tools Bash Read Grep Glob   # with/without plugin (uses your Claude plan)
 ```
 
-If you change what Forkcast detects, add a fixture case in `bench/fixtures/` with a known outcome and
+If you change what ChangeProbe detects, add a fixture case in `bench/fixtures/` with a known outcome and
 make `bench/accuracy.py` cover it. Please report benchmark numbers honestly in the PR, including regressions.
 
 ## Adding a language
 
-Write `skills/forkcast/scripts/forkcast_lib/lang_<x>.py` returning the same record shape as `lang_js.parse`
+Write `skills/changeprobe/scripts/changeprobe_lib/lang_<x>.py` returning the same record shape as `lang_js.parse`
 (`imports`, `exports`, `env`, `routes`, `calls`, `dyn`, `mounts`, `main`, `err`), register the extension in
 `index.lang_of`, add resolution in `graph.Project._add_import`, and add parser tests.
 

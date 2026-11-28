@@ -2,8 +2,8 @@ import os
 import unittest
 
 import helpers
-from forkcast_lib import graph, impact
-from forkcast_lib.history import History
+from changeprobe_lib import graph, impact
+from changeprobe_lib.history import History
 
 
 def load(d):

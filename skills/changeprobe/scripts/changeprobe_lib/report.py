@@ -80,7 +80,7 @@ def test_command(runner, files):
 def impact(res, runner=None, full=False, title=None):
     L = []
     what = ", ".join(res["targets"])
-    L.append("# Forkcast · %s%s" % (title or what, " (delete)" if res["mode"] == "delete" else ""))
+    L.append("# ChangeProbe · %s%s" % (title or what, " (delete)" if res["mode"] == "delete" else ""))
     _risk(L, res["risk"])
     for n in res.get("notes", []):
         L.append("- note: %s" % n)
@@ -199,7 +199,7 @@ def impact(res, runner=None, full=False, title=None):
 
 
 def changes(res, runner=None, full=False, title="working tree vs HEAD"):
-    L = ["# Forkcast · changes (%s)" % title]
+    L = ["# ChangeProbe · changes (%s)" % title]
     _risk(L, res["risk"])
     ch = res["changes"]
     L.append("")
@@ -247,7 +247,7 @@ def changes(res, runner=None, full=False, title="working tree vs HEAD"):
 
 
 def experiment(cmp, title, static=None, full=False):
-    L = ["# Forkcast · experiment: %s" % title]
+    L = ["# ChangeProbe · experiment: %s" % title]
     status = {"broke": "BROKE — new failures caused by the change", "clean": "CLEAN — no new failures",
               "improved": "IMPROVED — fewer failures than baseline",
               "inconclusive": "INCONCLUSIVE — see notes"}[cmp["status"]]
@@ -306,7 +306,7 @@ def experiment(cmp, title, static=None, full=False):
 
 
 def probe(results, full=False):
-    L = ["# Forkcast · break probe"]
+    L = ["# ChangeProbe · break probe"]
     L.append("Each file was broken in an isolated copy, then your checks ran. Failing tests are real runtime "
              "dependents [run]; static predictions are shown for comparison.")
     for r in results:
@@ -333,7 +333,7 @@ def probe(results, full=False):
 
 
 def compare_table(rows):
-    L = ["# Forkcast · comparing futures", ""]
+    L = ["# ChangeProbe · comparing futures", ""]
     L.append("| future | files changed | +/- lines | breaks | ripple files | tests reached | new deps | experiment | risk |")
     L.append("|---|---|---|---|---|---|---|---|---|")
     for r in rows:

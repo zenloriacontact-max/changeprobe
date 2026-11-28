@@ -89,12 +89,12 @@ def cmd_map(args):
             "packages": pkgs[:20], "dynamic_zones": len(zones), "unresolved": len(proj.unresolved),
             "parse_errors": errs, "hotspots": hot, "checks": checks,
             "history": {"commits": len(hist.commits), "bulk_skipped": hist.skipped_bulk} if hist else None}
-    L = ["# Forkcast · project map", "Root: %s (%s)" % (proj.root, "git" if proj.is_git else "no git"),
+    L = ["# ChangeProbe · project map", "Root: %s (%s)" % (proj.root, "git" if proj.is_git else "no git"),
          "Files: %d (js/ts %d, python %d, other %d) · tests: %d · index: %d parsed, %d reused in %.2fs" % (
              len(proj.files), langs.get("js", 0), langs.get("py", 0), langs.get("other", 0), len(proj.tests),
              proj.stats["parsed"], proj.stats["reused"], proj.stats["seconds"])]
-    L.append("Checks Forkcast would run: " + (", ".join("`%s`" % c["cmd"] for c in checks) or
-                                              "none detected (use --check or .forkcast.json)"))
+    L.append("Checks ChangeProbe would run: " + (", ".join("`%s`" % c["cmd"] for c in checks) or
+                                              "none detected (use --check or .changeprobe.json)"))
     if fan_in:
         L.append("")
         L.append("## Most depended-on files")
@@ -132,7 +132,7 @@ def cmd_impact(args):
     if not args.json:
         f = [t for t in res["files"]][:3]
         if f:
-            text += "\nNext (optional, runs your tests in an isolated copy): `forkcast probe %s`" % " ".join(
+            text += "\nNext (optional, runs your tests in an isolated copy): `changeprobe probe %s`" % " ".join(
                 shlex.quote(x) for x in f)
     _out(args, res, text)
 
@@ -148,13 +148,13 @@ def cmd_diff(args):
     else:
         proj = _load(args)
         if not proj.is_git:
-            raise SystemExit("forkcast diff needs a git repository")
+            raise SystemExit("changeprobe diff needs a git repository")
         hist = _history(proj, args)
         ch, base = changes_mod.git_changes(proj.root, base=args.base, staged=args.staged)
         title = ("staged vs HEAD" if args.staged else
                  ("merge-base(%s) .. working tree" % args.base if args.base else "working tree vs HEAD"))
     if not ch:
-        _out(args, {"changes": []}, "# Forkcast · changes (%s)\nNo changes." % title)
+        _out(args, {"changes": []}, "# ChangeProbe · changes (%s)\nNo changes." % title)
         return
     res = changes_mod.analyze(proj, ch, base, history=hist)
     runner = _runner(proj.root)
@@ -165,7 +165,7 @@ def cmd_fork(args):
     proj = _load(args)
     m = sandbox.create(proj, name=args.name, patch=args.apply, note=args.note)
     data = {k: v for k, v in m.items()}
-    L = ["# Forkcast · future `%s` created" % m["name"],
+    L = ["# ChangeProbe · future `%s` created" % m["name"],
          "Path: %s" % m["tree"],
          "Copied %d files in %.2fs; linked: %s" % (m["files"], m["copy_seconds"], ", ".join(m["linked_deps"]) or "none"),
          "Original project unchanged during copy: %s" % ("yes" if m["isolation"]["original_unchanged_during_fork"] else "NO"),
@@ -173,10 +173,10 @@ def cmd_fork(args):
              "; secret-looking untracked files left behind: %s" % ", ".join(m["not_copied"][:6])
              if m.get("not_copied") else "") + "." + (" Patch applied: %s" % m["patch"] if m["patch"] else ""),
          ] + ["Note: %s" % n for n in m.get("notes", [])] + [
-         "", "Change it with `forkcast edit %s <file> --old ... --new ...`, `forkcast write %s <file> < content`"
-             " or `forkcast apply %s <patch|->` (or edit files under the path above). Never edit the original."
+         "", "Change it with `changeprobe edit %s <file> --old ... --new ...`, `changeprobe write %s <file> < content`"
+             " or `changeprobe apply %s <patch|->` (or edit files under the path above). Never edit the original."
              % (m["name"], m["name"], m["name"]),
-         "Then run: `forkcast verify %s`" % m["name"]]
+         "Then run: `changeprobe verify %s`" % m["name"]]
     _out(args, data, "\n".join(L))
 
 
@@ -210,7 +210,7 @@ def cmd_verify(args):
         json.dump(record, f, default=str)
     text = report.experiment(cmp, "future `%s`" % m["name"], static=static, full=args.full)
     if res and res["breaks"]:
-        text += "\nStatic breaks also detected in this future: %d (run `forkcast diff --future %s`)" % (
+        text += "\nStatic breaks also detected in this future: %d (run `changeprobe diff --future %s`)" % (
             len(res["breaks"]), m["name"])
     _out(args, cmp, text)
 
@@ -305,7 +305,7 @@ def cmd_compare(args):
 def cmd_edit(args):
     m = sandbox.load(repo.find_root(args.C)[0], args.name)
     n = sandbox.edit(m, args.file, args.old, args.new, args.all)
-    print("edited %s in future %s (%d replacement%s). Next: forkcast verify %s" % (
+    print("edited %s in future %s (%d replacement%s). Next: changeprobe verify %s" % (
         args.file, args.name, n, "" if n == 1 else "s", args.name))
 
 
@@ -334,7 +334,7 @@ def cmd_futures(args):
     if not fs:
         _out(args, data, "No futures for this project.")
         return
-    L = ["# Forkcast · futures"] + ["- %s (%s, %d files)%s — %s" % (
+    L = ["# ChangeProbe · futures"] + ["- %s (%s, %d files)%s — %s" % (
         m["name"], m["created"], m["files"], (" — " + m["note"]) if m.get("note") else "", m["tree"]) for m in fs]
     _out(args, data, "\n".join(L))
 
@@ -362,7 +362,7 @@ def cmd_drop(args):
 def cmd_doctor(args):
     root, is_git = repo.find_root(args.C)
     rc, gv = repo.run(["git", "--version"])
-    L = ["# Forkcast doctor", "forkcast %s · python %s · %s" % (__version__, sys.version.split()[0],
+    L = ["# ChangeProbe doctor", "changeprobe %s · python %s · %s" % (__version__, sys.version.split()[0],
                                                                   gv.strip() if rc == 0 else "git NOT found"),
          "project root: %s (%s)" % (root, "git" if is_git else "no git: history and diff disabled"),
          "cache: %s" % repo.project_cache_dir(root)]
@@ -372,9 +372,9 @@ def cmd_doctor(args):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(prog="forkcast", description="Predict before you change: impact analysis and "
+    p = argparse.ArgumentParser(prog="changeprobe", description="Predict before you change: impact analysis and "
                                                               "isolated what-if experiments.")
-    p.add_argument("--version", action="version", version="forkcast " + __version__)
+    p.add_argument("--version", action="version", version="changeprobe " + __version__)
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("-C", default=".", help="project directory (default: current)")
     common.add_argument("--json", action="store_true", help="machine-readable output")
@@ -438,7 +438,7 @@ def main(argv=None):
     s.add_argument("name")
     s.add_argument("-o", "--output")
     s.set_defaults(fn=cmd_patch)
-    s = sub.add_parser("drop", parents=[common], help="delete futures (Forkcast's own copies only)")
+    s = sub.add_parser("drop", parents=[common], help="delete futures (ChangeProbe's own copies only)")
     s.add_argument("names", nargs="*")
     s.add_argument("--all", action="store_true")
     s.set_defaults(fn=cmd_drop)
@@ -448,7 +448,7 @@ def main(argv=None):
     try:
         args.fn(args)
     except (impact_mod.TargetError, sandbox.FutureError, ValueError, OSError) as exc:
-        print("forkcast: error: %s" % exc, file=sys.stderr)
+        print("changeprobe: error: %s" % exc, file=sys.stderr)
         return 1
     except KeyboardInterrupt:
         return 130

@@ -1,4 +1,4 @@
-# Forkcast limits (read when a result looks surprising)
+# ChangeProbe limits (read when a result looks surprising)
 
 - **Languages with an import graph:** JavaScript/TypeScript (incl. JSX, Vue/Svelte script blocks) and
   Python. Other languages get git co-change, text mentions and experiments only.
@@ -33,4 +33,4 @@
   them. Output is redacted for common token formats; redaction is best effort.
 - **Project root** is the git top-level. Test commands are detected at that root (`package.json`
   scripts, pytest/unittest, go, cargo, Makefile); for a monorepo sub-package use `--check "<cmd>"` or
-  `.forkcast.json`.
+  `.changeprobe.json`.

@@ -41,7 +41,7 @@ def tracked_files(root):
 
 
 def is_sensitive(rel: str) -> bool:
-    """True for files whose content Forkcast must never read (secrets, keys, real .env files)."""
+    """True for files whose content ChangeProbe must never read (secrets, keys, real .env files)."""
     if _ENV_TEMPLATE.search(rel):
         return False
     return bool(_SENSITIVE.search(rel))
@@ -93,7 +93,7 @@ def find_root(start: str):
 
 
 def _inside_cache(root):
-    """Repo-relative prefix of the Forkcast cache when it lives inside the project (else None)."""
+    """Repo-relative prefix of the ChangeProbe cache when it lives inside the project (else None)."""
     try:
         rel = os.path.relpath(os.path.realpath(cache_home()), os.path.realpath(root))
     except ValueError:  # different drives on Windows
@@ -104,7 +104,7 @@ def _inside_cache(root):
 def list_files(root: str, is_git: bool):
     """Repo-relative POSIX paths of regular files: tracked + untracked, minus ignored files.
 
-    The Forkcast cache is excluded when FORKCAST_HOME points inside the project, so futures never
+    The ChangeProbe cache is excluded when CHANGEPROBE_HOME points inside the project, so futures never
     copy themselves recursively.
     """
     skip = _inside_cache(root)
@@ -174,14 +174,14 @@ def read_text(root: str, rel: str):
 
 
 def cache_home() -> str:
-    env = os.environ.get("FORKCAST_HOME")
+    env = os.environ.get("CHANGEPROBE_HOME")
     if env:
         return os.path.abspath(env)
     if sys.platform == "win32":
         base = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
-        return os.path.join(base, "forkcast")
+        return os.path.join(base, "changeprobe")
     base = os.environ.get("XDG_CACHE_HOME") or os.path.join(os.path.expanduser("~"), ".cache")
-    return os.path.join(base, "forkcast")
+    return os.path.join(base, "changeprobe")
 
 
 def project_cache_dir(root: str) -> str:
@@ -196,7 +196,7 @@ def project_cache_dir(root: str) -> str:
     except OSError:
         # read-only home (sandboxes, CI): fall back to the system temp dir, still outside the project
         import tempfile
-        path = os.path.join(tempfile.gettempdir(), "forkcast-%s" % (os.getuid() if hasattr(os, "getuid") else "u"), sub)
+        path = os.path.join(tempfile.gettempdir(), "changeprobe-%s" % (os.getuid() if hasattr(os, "getuid") else "u"), sub)
         os.makedirs(path, exist_ok=True)
     return path
 

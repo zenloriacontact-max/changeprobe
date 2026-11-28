@@ -2,16 +2,16 @@
 
 ## GitHub repository
 
-- **Name:** `forkcast`
+- **Name:** `changeprobe`
 - **Description:** Predict before you change. Evidence-backed impact analysis and isolated what-if experiments for Claude Code — runs your real tests in a throwaway copy, never in your project.
 - **Topics:** `claude-code`, `claude-code-plugin`, `agent-skills`, `impact-analysis`, `blast-radius`, `regression-testing`, `test-selection`, `static-analysis`, `refactoring`, `developer-tools`, `git`, `python`, `typescript`
 - **Social preview:** `assets/icon.svg` on a dark background with the slogan.
 
 ## Release v0.1.0 notes
 
-> **Forkcast 0.1.0 — predict before you change**
+> **ChangeProbe 0.1.0 — predict before you change**
 >
-> Forkcast answers "what happens if I change X?" for Claude Code with evidence instead of guesses.
+> ChangeProbe answers "what happens if I change X?" for Claude Code with evidence instead of guesses.
 >
 > - `impact` — dependents, tests, features and hidden couplings of a file, symbol, package, env var or route.
 > - `diff` — what your working tree, branch or PR breaks: removed exports still imported, routes still called, undocumented env vars, files you usually change together but forgot.
@@ -22,11 +22,11 @@
 
 ## Community post (Show HN / r/ClaudeAI / r/ClaudeCode)
 
-> **Forkcast: a Claude Code plugin that tries your change in a throwaway copy before you make it**
+> **ChangeProbe: a Claude Code plugin that tries your change in a throwaway copy before you make it**
 >
 > Coding agents are good at editing and bad at knowing what an edit will break elsewhere: a frontend that
 > calls the route you renamed, a plugin loaded by a computed import, a migration that always changes with
-> `db.ts`. Forkcast gives Claude a deterministic answer first: a cached import graph (JS/TS + Python) plus
+> `db.ts`. ChangeProbe gives Claude a deterministic answer first: a cached import graph (JS/TS + Python) plus
 > git co-change, env vars, HTTP route matching and config mentions, each finding labelled *fact*,
 > *inferred* or *unknown*.
 >
@@ -39,19 +39,19 @@
 > Stdlib Python only, MIT. Feedback on false positives and missed dependencies is very welcome.
 
 ## Checklist before publishing (needs the owner's approval)
-1. ~~Confirm the name and owner~~ — done 2026-11-28: **Forkcast**, `zenloriacontact-max/forkcast`.
-2. Confirm the copyright line in `LICENSE` ("Forkcast contributors").
+1. ~~Confirm the name and owner~~ — done 2026-11-28: **ChangeProbe**, `zenloriacontact-max/changeprobe`.
+2. Confirm the copyright line in `LICENSE` ("ChangeProbe contributors").
 3. ~~Create the repository, push `main`, CI green~~ — done 2026-11-28 (Linux + macOS green, Windows experimental).
 4. ~~Tag `v0.1.0`, publish the release~~ — done 2026-11-28.
 5. Optionally submit to plugin directories / awesome lists.
 
 ## Exact publish commands (run only after the owner's explicit go)
 ```bash
-cd ~/projet/forkcast
-gh repo create zenloriacontact-max/forkcast --public --source . --remote origin --push \
+cd ~/projet/changeprobe
+gh repo create zenloriacontact-max/changeprobe --public --source . --remote origin --push \
   --description "Predict before you change. Evidence-backed impact analysis and isolated what-if experiments for Claude Code."
-gh repo edit zenloriacontact-max/forkcast --add-topic claude-code,claude-code-plugin,agent-skills,impact-analysis,blast-radius,regression-testing,test-selection,static-analysis,refactoring,developer-tools
-gh run watch --repo zenloriacontact-max/forkcast        # CI must be green before the release
+gh repo edit zenloriacontact-max/changeprobe --add-topic claude-code,claude-code-plugin,agent-skills,impact-analysis,blast-radius,regression-testing,test-selection,static-analysis,refactoring,developer-tools
+gh run watch --repo zenloriacontact-max/changeprobe        # CI must be green before the release
 git tag v0.1.0 && git push origin v0.1.0
-gh release create v0.1.0 --repo zenloriacontact-max/forkcast --title "Forkcast 0.1.0" --notes-file docs/release-notes-0.1.0.md
+gh release create v0.1.0 --repo zenloriacontact-max/changeprobe --title "ChangeProbe 0.1.0" --notes-file docs/release-notes-0.1.0.md
 ```

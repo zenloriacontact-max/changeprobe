@@ -1,1 +1,1 @@
-"""Inventory service (Forkcast fixture)."""
+"""Inventory service (ChangeProbe fixture)."""

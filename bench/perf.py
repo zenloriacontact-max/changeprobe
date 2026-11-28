@@ -3,7 +3,7 @@
 
     python3 bench/perf.py [N_FILES ...]      (default: 500 2000 5000)
 
-Measures cold and warm indexing, one impact query on a hub file, the size of Forkcast's report, and
+Measures cold and warm indexing, one impact query on a hub file, the size of ChangeProbe's report, and
 the size of the source files a reader would otherwise open to answer the same question.
 """
 import json
@@ -16,9 +16,9 @@ import tempfile
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "skills", "forkcast", "scripts"))
-os.environ.setdefault("FORKCAST_HOME", tempfile.mkdtemp(prefix="forkcast-perf-home-"))
-from forkcast_lib import graph, impact, report  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, "..", "skills", "changeprobe", "scripts"))
+os.environ.setdefault("CHANGEPROBE_HOME", tempfile.mkdtemp(prefix="changeprobe-perf-home-"))
+from changeprobe_lib import graph, impact, report  # noqa: E402
 
 
 def generate(root, n, seed=7):
@@ -50,7 +50,7 @@ def generate(root, n, seed=7):
 
 
 def bench(n):
-    root = tempfile.mkdtemp(prefix="forkcast-perf-%d-" % n)
+    root = tempfile.mkdtemp(prefix="changeprobe-perf-%d-" % n)
     try:
         generate(root, n)
         t0 = time.time()

@@ -1,4 +1,4 @@
-# How Forkcast works
+# How ChangeProbe works
 
 ```
              ┌──────────── static (milliseconds, no execution) ────────────┐
@@ -15,7 +15,7 @@
 
 ## 1. Index (`index.py`)
 Lists tracked + untracked-not-ignored files (`git ls-files -co --exclude-standard`). Each JS/TS and Python
-file is parsed once and cached in `~/.cache/forkcast/projects/<name>-<hash>/index.json`, keyed by size,
+file is parsed once and cached in `~/.cache/changeprobe/projects/<name>-<hash>/index.json`, keyed by size,
 mtime and content hash. Editing one file re-parses one file. Secret files are never read.
 
 Per file it keeps: imports (with line, kind and imported names), exports / top-level definitions, env

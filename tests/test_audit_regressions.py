@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 import helpers
-from forkcast_lib import changes, checks, graph, impact, repo, sandbox
+from changeprobe_lib import changes, checks, graph, impact, repo, sandbox
 
 
 class AuditRegressionTest(unittest.TestCase):

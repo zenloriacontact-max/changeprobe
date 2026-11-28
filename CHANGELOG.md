@@ -1,12 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 — 2026-11-28
 
+- **Renamed Forkcast → ChangeProbe** (plugin, skill, CLI `changeprobe.py`, cache `~/.cache/changeprobe`, `CHANGEPROBE_HOME`, `.changeprobe.json`). Reinstall with `claude plugin install changeprobe@changeprobe`.
 - Windows: all tests pass in CI (git error output kept, patches applied across CRLF, POSIX paths in notes, cross-drive paths, read-only git objects on cleanup).
 
 ## 0.1.0 — 2026-11-28
 
-First public version.
+First public version (published as Forkcast).
 
 - `impact` for files, symbols (`file#name`), directories, packages (`pkg:`), env vars (`env:`) and routes (`route:`).
 - Dependency graph for JavaScript/TypeScript and Python with evidence on every edge; tsconfig paths, workspace packages, Python packages and `__init__` side effects.

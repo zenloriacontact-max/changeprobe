@@ -1,7 +1,7 @@
 """Futures: isolated, throwaway copies of the working tree where changes are tried for real.
 
 Isolation model (file-level, not a security sandbox):
-  * the copy lives in the Forkcast cache, outside the project;
+  * the copy lives in the ChangeProbe cache, outside the project;
   * only tracked + untracked-not-ignored files are copied (ignored files such as .env stay behind);
   * dependency folders (node_modules, .venv) are symlinked read-mostly, never copied back;
   * the copy has its own throwaway git repository; the user's .git is never written;
@@ -20,7 +20,7 @@ from . import checks as checks_mod
 from . import repo
 
 NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$")
-_GIT_ISOLATED = ["-c", "user.name=forkcast", "-c", "user.email=forkcast@localhost", "-c", "commit.gpgsign=false",
+_GIT_ISOLATED = ["-c", "user.name=changeprobe", "-c", "user.email=changeprobe@localhost", "-c", "commit.gpgsign=false",
                  "-c", "core.hooksPath=/dev/null", "-c", "core.autocrlf=false", "-c", "init.defaultBranch=main"]
 
 
@@ -210,7 +210,7 @@ def load(root, name):
         with open(_manifest_path(fdir), encoding="utf-8") as f:
             m = json.load(f)
     except (OSError, ValueError):
-        raise FutureError("no future named '%s' (see `forkcast futures`)" % name)
+        raise FutureError("no future named '%s' (see `changeprobe futures`)" % name)
     m["dir"] = fdir
     m["tree"] = os.path.join(fdir, "tree")
     return m
@@ -266,7 +266,7 @@ def create(project, name=None, patch=None, note=None):
                            input_bytes=listing, timeout=600)
         if rc != 0:
             raise FutureError("git add failed in future: %s" % out[:200])
-        rc, out = _sgit(tree, "commit", "-q", "--no-verify", "--allow-empty", "-m", "forkcast: base snapshot")
+        rc, out = _sgit(tree, "commit", "-q", "--no-verify", "--allow-empty", "-m", "changeprobe: base snapshot")
         if rc != 0:
             raise FutureError("git commit failed in future: %s" % out[:200])
         rc, base = _sgit(tree, "rev-parse", "HEAD")
@@ -296,7 +296,7 @@ def drop(root, name):
     base = os.path.realpath(futures_dir(root))
     fdir = os.path.realpath(os.path.join(base, name))
     if not fdir.startswith(base + os.sep) or not os.path.exists(os.path.join(fdir, "manifest.json")):
-        raise FutureError("refusing to delete '%s': not a Forkcast future" % name)
+        raise FutureError("refusing to delete '%s': not a ChangeProbe future" % name)
     _rmtree(fdir)
 
 
@@ -375,7 +375,7 @@ def experiment(project, m, checks, timeout=checks_mod.DEFAULT_TIMEOUT, repeat=1,
     """Baseline vs future. Returns comparison + isolation proof."""
     root = project.root
     if not checks:
-        raise FutureError("no checks detected; pass --check \"<command>\" or add .forkcast.json")
+        raise FutureError("no checks detected; pass --check \"<command>\" or add .changeprobe.json")
     files = repo.list_files(root, project.is_git)
     fp0 = repo.fingerprint(root, files)
     dfp0 = dep_fingerprint(root, m.get("linked_deps") or [])
@@ -403,11 +403,11 @@ def experiment(project, m, checks, timeout=checks_mod.DEFAULT_TIMEOUT, repeat=1,
 
 
 PROBE_STUBS = {
-    "js": "throw new Error(\"forkcast probe: this module was deliberately broken\");\nexport {};\n",
-    "cjs": "throw new Error(\"forkcast probe: this module was deliberately broken\");\n",
-    "py": "raise RuntimeError(\"forkcast probe: this module was deliberately broken\")\n",
-    "json": "{ \"forkcast probe\": deliberately broken\n",
-    "other": "forkcast probe: deliberately broken content\n",
+    "js": "throw new Error(\"changeprobe probe: this module was deliberately broken\");\nexport {};\n",
+    "cjs": "throw new Error(\"changeprobe probe: this module was deliberately broken\");\n",
+    "py": "raise RuntimeError(\"changeprobe probe: this module was deliberately broken\")\n",
+    "json": "{ \"changeprobe probe\": deliberately broken\n",
+    "other": "changeprobe probe: deliberately broken content\n",
 }
 
 

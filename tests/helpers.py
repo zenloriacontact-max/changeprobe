@@ -5,12 +5,12 @@ import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "skills", "forkcast", "scripts"))
+sys.path.insert(0, os.path.join(ROOT, "skills", "changeprobe", "scripts"))
 sys.path.insert(0, os.path.join(ROOT, "bench"))
 
-# Every test run gets a private cache so nothing touches the user's ~/.cache/forkcast.
-_HOME = tempfile.mkdtemp(prefix="forkcast-test-home-")
-os.environ["FORKCAST_HOME"] = _HOME
+# Every test run gets a private cache so nothing touches the user's ~/.cache/changeprobe.
+_HOME = tempfile.mkdtemp(prefix="changeprobe-test-home-")
+os.environ["CHANGEPROBE_HOME"] = _HOME
 
 
 def write_tree(base, files):
@@ -28,7 +28,7 @@ def git(cwd, *args):
 
 
 def make_repo(files, commit=True):
-    d = tempfile.mkdtemp(prefix="forkcast-test-")
+    d = tempfile.mkdtemp(prefix="changeprobe-test-")
     write_tree(d, files)
     git(d, "init", "-q")
     if commit:
@@ -39,7 +39,7 @@ def make_repo(files, commit=True):
 
 def fixture(name):
     import make_fixture
-    d = tempfile.mkdtemp(prefix="forkcast-fx-")
+    d = tempfile.mkdtemp(prefix="changeprobe-fx-")
     return make_fixture.build(name, os.path.join(d, name))
 
 

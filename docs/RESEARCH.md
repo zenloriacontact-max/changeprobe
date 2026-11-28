@@ -6,7 +6,7 @@ pages were read through a summariser. Absence of evidence below is not evidence 
 
 ## Static impact for coding agents — crowded
 
-| Project | What it does | Overlap with Forkcast |
+| Project | What it does | Overlap with ChangeProbe |
 |---|---|---|
 | [vk0dev/code-impact-mcp](https://github.com/vk0dev/code-impact-mcp) | MCP server, reverse-dependency BFS, pre-commit "safety gate", read-only [F] | static blast radius |
 | [lzehrung/codegraph](https://github.com/lzehrung/codegraph) | `impact` and `affected` tests from changed files [F] | static test selection |
@@ -35,7 +35,7 @@ to observe runtime dependents, or labelling each claim with an evidence class [F
 
 - Checkpoints/rewind undo Claude's own edits; they do not predict ([docs](https://code.claude.com/docs/en/checkpointing)) [F].
 - Worktree isolation exists for sessions and subagents ([docs](https://code.claude.com/docs/en/worktrees)) [F].
-  Forkcast futures differ: they copy uncommitted work, never touch the user's `.git`, and run a baseline.
+  ChangeProbe futures differ: they copy uncommitted work, never touch the user's `.git`, and run a baseline.
 - We found no built-in impact analysis [F: absent from pages read].
 
 ## Developer pain (sample)
@@ -44,7 +44,7 @@ to observe runtime dependents, or labelling each claim with an evidence class [F
 - [r/ClaudeAI: stopping assistants from breaking other parts of the app](https://www.reddit.com/r/ClaudeAI/comments/1qptx2f/how_do_you_stop_ai_coding_assistants_from/)
 - [anthropics/claude-code#32508: "action-before-understanding bias"](https://github.com/anthropics/claude-code/issues/32508)
 
-## What Forkcast adds (and what it must not claim)
+## What ChangeProbe adds (and what it must not claim)
 
 Credible gaps: executed what-if in a fingerprint-verified copy; break probe compared with the static graph;
 one report bundling co-change, env vars, HTTP routes, config mentions and dynamic-import zones; evidence
@@ -58,6 +58,8 @@ dependencies"; "guarantees no regressions".
 "Time Machine" was the working name. It collides with an existing Claude Code plugin
 ([midudev/better-claude `time-machine`](https://github.com/midudev/better-claude/blob/main/plugins/time-machine/README.md)),
 a popular PyPI package ([time-machine](https://pypi.org/project/time-machine/)) and Apple's trademark list [F].
-"Premortem" and "Foresight" are taken by adjacent tools [F]. **Forkcast** (fork + forecast) names the
-mechanism; it is used by unrelated projects (an Ethereum upgrade tracker, a PyPI futures-analysis package,
-an npm A/B testing package) but not, as far as we found, by a Claude Code or code-analysis tool [F, 2026-11-28].
+"Premortem" and "Foresight" are taken by adjacent tools [F]. The project was first published as
+"Forkcast" (fork + forecast), but that name is crowded too (an Ethereum upgrade tracker, a PyPI futures
+package, an npm A/B testing package, several apps). It was renamed **ChangeProbe** on 2026-11-28: no
+GitHub repository, no PyPI or npm package and no web result used that name on that date [F]. It names
+what the tool does: probe a change before making it.

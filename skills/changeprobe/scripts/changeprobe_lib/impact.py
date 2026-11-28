@@ -4,7 +4,7 @@ Every finding carries an evidence class:
   fact      read directly from the project (an import at file:line, a git log count)
   run       observed in an executed experiment (see sandbox.py)
   inferred  derived by a rule that can be wrong (transitive path, route string match, co-change)
-  unknown   Forkcast cannot see it (dynamic import, unsupported language, unparsable file)
+  unknown   ChangeProbe cannot see it (dynamic import, unsupported language, unparsable file)
 """
 from __future__ import annotations
 
@@ -342,7 +342,7 @@ def _package(project, name, res, files):
         "related_env": sorted(related_env), "evidence": "fact",
     })
     if not users:
-        res["notes"].append("package '%s' is not imported anywhere Forkcast can parse" % name)
+        res["notes"].append("package '%s' is not imported anywhere ChangeProbe can parse" % name)
 
 
 def _env_target(project, var, res, files):

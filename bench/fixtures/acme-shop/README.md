@@ -1,1 +1,1 @@
-# Acme shop (Forkcast fixture)
+# Acme shop (ChangeProbe fixture)

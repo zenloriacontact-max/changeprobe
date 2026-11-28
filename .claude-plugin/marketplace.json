@@ -1,9 +1,14 @@
 {
-  "name": "forkcast",
-  "owner": { "name": "Forkcast contributors" },
+  "name": "changeprobe",
+  "owner": {
+    "name": "ChangeProbe contributors"
+  },
+  "metadata": {
+    "description": "ChangeProbe: predict what a code change will break before making it."
+  },
   "plugins": [
     {
-      "name": "forkcast",
+      "name": "changeprobe",
       "source": "./",
       "description": "Predict before you change: evidence-backed impact analysis and isolated what-if experiments for Claude Code."
     }

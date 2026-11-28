@@ -1,7 +1,7 @@
 import unittest
 
-import helpers  # noqa: F401  (sets paths and FORKCAST_HOME)
-from forkcast_lib import lang_js, lang_py
+import helpers  # noqa: F401  (sets paths and CHANGEPROBE_HOME)
+from changeprobe_lib import lang_js, lang_py
 
 
 class JsParserTest(unittest.TestCase):

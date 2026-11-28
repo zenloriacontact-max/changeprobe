@@ -3,9 +3,9 @@ import subprocess
 import unittest
 
 import helpers
-from forkcast_lib import changes, checks, graph, repo, sandbox
-from forkcast_lib.cli import main
-from forkcast_lib.history import History
+from changeprobe_lib import changes, checks, graph, repo, sandbox
+from changeprobe_lib.cli import main
+from changeprobe_lib.history import History
 
 
 def snapshot_git(d):
