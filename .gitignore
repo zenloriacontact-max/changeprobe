@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.forkcast/
+evals/results/
+bench/results/*.log
+.DS_Store

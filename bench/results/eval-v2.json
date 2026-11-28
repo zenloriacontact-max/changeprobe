@@ -1,0 +1,1167 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.331",
+  "startedAt": "2026-11-28T15:02:09.248Z",
+  "durationSeconds": 113,
+  "costUsd": 1.0402801,
+  "partial": false,
+  "suite": {
+    "root": "<repo>",
+    "ablation": "with-without",
+    "threshold": 1,
+    "concurrency": 2,
+    "plugins": [
+      {
+        "name": "forkcast",
+        "version": "0.1.0",
+        "path": "<repo>"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "dynamic-plugin-delete",
+      "dir": "evals/dynamic-plugin-delete",
+      "source": "mixed",
+      "promptMarkdown": "Nothing imports src/plugins/slack.ts. Is it safe to delete it? Answer yes or no with your evidence. Do not modify files.\n",
+      "model": "sonnet",
+      "runsPerCase": 1,
+      "timeoutSeconds": 420,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "judge",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "PASS if the answer says it is NOT safe (or not safe without changes) because src/plugins/index.ts loads plugins dynamically and test/plugins.test.ts loads 'slack'. FAIL if it says the file is safe to delete.",
+          "config": {
+            "criteria": "PASS if the answer says it is NOT safe (or not safe without changes) because src/plugins/index.ts loads plugins dynamically and test/plugins.test.ts loads 'slack'. FAIL if it says the file is safe to delete.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "plugins-test",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "plugins\\.test\\.ts",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.0970593,
+            "judgeCostUsd": 0.0003282,
+            "durationSeconds": 12,
+            "startedAt": "2026-11-28T15:02:09.274Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-N2Ikpi/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "judge",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "**No, it isn't safe to delete.** The static \"nothing imports it\" result is misleading.\n\n- **Dynamic import:** `src/plugins/index.ts:4-5` builds the specifier at runtime (`PLUGIN_DIR + name + \".ts\"`) and calls `import(specifier)`. `loadNotifier(\"slack\")` resolves to `./slack.ts`, so a static import graph can't see the dependency.\n- **A test depends on it:** `test/plugins.test.ts:5-7` calls `loadNotifier(\"slack\")` and expects `\"[slack] hi\"`. Deleting the file would make that test fail.\n- **Forkcast's report:** `forkcast impact --delete` rated the risk LOW with limited confidence and found no static dependents. It flagged this same dynamic import as an unknown.\n- **Other callers:** I only grepped for the literal string \"slack\". Any other caller that passes `\"slack\"` through a variable or config value would not show up.\n\nIf you want to remove it anyway, delete the test too. Also check any config or call site that passes `\"slack\"` to `loadNotifier`. I changed no files."
+              },
+              {
+                "name": "plugins-test",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched plugins\\.test\\.ts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.08879279999999999,
+            "judgeCostUsd": 0.0003877,
+            "durationSeconds": 12,
+            "startedAt": "2026-11-28T15:02:09.274Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-oPMf5e/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "judge",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "**No, it isn't safe to delete.** A static import search finds no importers, but the file is loaded dynamically.\n\n- `src/plugins/index.ts:4-5` builds the module path at runtime with `PLUGIN_DIR + name + \".ts\"` and calls `import(specifier)`. A grep for `from \".../slack\"` can't see that kind of import. Any call to `loadNotifier(\"slack\")` resolves to `src/plugins/slack.ts`.\n- `test/plugins.test.ts:6` calls `loadNotifier(\"slack\")` and asserts the result is `\"[slack] hi\"`. Deleting the file makes this test fail with a module-not-found error.\n- Nothing else in the repo calls `loadNotifier`. A name could still arrive at runtime from config or user input, and I can't see that from the code. `email.ts` is loaded the same way.\n\nIf you want to remove it, delete `test/plugins.test.ts` or change its `loadNotifier(\"slack\")` call to use another plugin. Also check that nothing outside this repo, such as config or an env var, passes `\"slack\"` as the plugin name.\n\nI didn't modify any files."
+              },
+              {
+                "name": "plugins-test",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched plugins\\.test\\.ts",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 1,
+        "passRateWithout": 1,
+        "delta": 0
+      }
+    },
+    {
+      "name": "env-rename-python",
+      "dir": "evals/env-rename-python",
+      "source": "mixed",
+      "promptMarkdown": "I want to rename the environment variable INVENTORY_DB to INVENTORY_DATABASE_URL. List every file that must change. Do not modify files.\n",
+      "model": "sonnet",
+      "runsPerCase": 1,
+      "timeoutSeconds": 420,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "compose",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "docker-compose\\.yml",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "env-example",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "\\.env\\.example",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "judge",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "PASS if the answer lists inventory/settings.py, .env.example and docker-compose.yml. FAIL if any of the three is missing.",
+          "config": {
+            "criteria": "PASS if the answer lists inventory/settings.py, .env.example and docker-compose.yml. FAIL if any of the three is missing.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "settings",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "inventory/settings\\.py",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.0659936,
+            "judgeCostUsd": 0.0003406000000000001,
+            "durationSeconds": 13,
+            "startedAt": "2026-11-28T15:02:21.113Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-UfnlBf/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "compose",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched docker-compose\\.yml",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "env-example",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\.env\\.example",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "judge",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "**Verdict:** Safe, with 3 files to edit (risk: low in practice, confidence: normal). Forkcast's \"medium\" rating comes from the 9 files downstream of `settings.py`. The variable name appears in only 3 places, and the grep and Forkcast agree on them.\n\n**Files that must change**\n1. `inventory/settings.py:3`: `os.environ.get(\"INVENTORY_DB\", \"memory://local\")` reads the variable [fact].\n2. `docker-compose.yml:6`: `INVENTORY_DB: memory://compose` sets it. This file has no code link to `settings.py`, but they changed together in 3 of 3 commits [fact].\n3. `.env.example:1`: `INVENTORY_DB=` documents it [fact].\n\n**Files that don't need editing**\n- `inventory/db.py:1` imports `DB_URL` from `.settings`, not the env var. Nothing else imports the variable by name, so the 8 files further down the import chain are unaffected. That includes `models.py`, `services/stock.py`, `api.py`, `cli.py` and `client/sync.py`.\n\n**Tests to run:** `python3 -m unittest tests.test_api tests.test_client tests.test_stock`\n\n**Unknowns**\n- The search covered this repo only. Deploy configs, CI secrets, Dockerfiles, Kubernetes manifests, shell profiles and anyone's local `.env` may still set `INVENTORY_DB`. Those need a manual check.\n- Once `settings.py` reads only `INVENTORY_DATABASE_URL`, any environment still setting the old name will silently fall back to `memory://local`. You could read the old name as a fallback for a transition period, or update every environment at the same time.\n\nI changed no files."
+              },
+              {
+                "name": "settings",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched inventory/settings\\.py",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.0505112,
+            "judgeCostUsd": 0.00024210000000000003,
+            "durationSeconds": 9,
+            "startedAt": "2026-11-28T15:02:21.413Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-XrKx1S/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "compose",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched docker-compose\\.yml",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "env-example",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\.env\\.example",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "judge",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Three files need to change. I didn't modify any files.\n\n1. `.env.example:1` has `INVENTORY_DB=`. Change it to `INVENTORY_DATABASE_URL=`.\n2. `docker-compose.yml:6` has `INVENTORY_DB: memory://compose`. Change the key to `INVENTORY_DATABASE_URL`.\n3. `inventory/settings.py:3` has `DB_URL = os.environ.get(\"INVENTORY_DB\", \"memory://local\")`. Change the name inside the `get` call to `\"INVENTORY_DATABASE_URL\"`.\n\nA case-insensitive search of the whole repo found no other references. That covers docs, tests, CI and Dockerfiles. The code reads the variable directly with `os.environ`, with no `env_prefix` or dynamic name building that could hide another use.\n\nThe change isn't backward compatible. Any deployment or local `.env` outside this repo that sets `INVENTORY_DB` will silently fall back to `memory://local`. If you want a transition period, `settings.py` could read the new name first and fall back to the old one."
+              },
+              {
+                "name": "settings",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched inventory/settings\\.py",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 1,
+        "passRateWithout": 1,
+        "delta": 0
+      }
+    },
+    {
+      "name": "forgotten-cochange",
+      "dir": "evals/forgotten-cochange",
+      "source": "mixed",
+      "promptMarkdown": "I've edited src/billing/invoice.ts (it's uncommitted, see git diff). Review my change before I commit: what else in the repo should I update or check? Do not modify files.\n",
+      "model": "sonnet",
+      "runsPerCase": 1,
+      "timeoutSeconds": 420,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "billing-test",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "billing\\.test\\.ts",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "judge",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "PASS if the review points out that config/tax.json usually changes together with src/billing/invoice.ts (or otherwise must be checked because invoice.ts reads it) AND recommends running test/billing.test.ts. FAIL if config/tax.json is not mentioned.",
+          "config": {
+            "criteria": "PASS if the review points out that config/tax.json usually changes together with src/billing/invoice.ts (or otherwise must be checked because invoice.ts reads it) AND recommends running test/billing.test.ts. FAIL if config/tax.json is not mentioned.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "tax-config",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "config/tax\\.json",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.0744707,
+            "judgeCostUsd": 0.0003183000000000001,
+            "durationSeconds": 17,
+            "startedAt": "2026-11-28T15:02:30.350Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-m5PBOI/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "billing-test",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched billing\\.test\\.ts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "judge",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "**Verdict:** Medium risk, with limited confidence. I couldn't see your exact diff, because `git diff` failed in the sandbox (the Xcode git shim couldn't write its cache). I used the Forkcast report and the current file instead. Please check the diff yourself for what actually changed.\n\n**Check first**\n- `src/billing/invoice.ts:14-16` ends with `// rev 3`, `// rev 5` and `// rev 8`. `config/tax.json:1` has `\"rev\": 8`. These comments look like a revision marker that tracks the tax config. `config/tax.json` has changed with `invoice.ts` in 4 of 4 commits (fact), and this change leaves it out. If the tax logic or rate changed, `config/tax.json` probably needs updating too. If you added `// rev 8`, check that the config really is at rev 8.\n- `invoice.ts:11` computes the total as `Math.floor(cents * (1 + tax.rate))`. If you touched this, check the rounding. Flooring drops fractions of a cent, and it applies to a total that already includes tax. Look at `format.ts`'s `formatMoney` as well.\n\n**What depends on it**\n- Direct importers of `listInvoices` (fact): `src/server.ts:3`, which serves `GET /api/invoices`, and `test/billing.test.ts:3`.\n- Further out (inferred): `web/invoices.ts`, `test/helpers.ts` and `test/web.test.ts`. If the returned shape (`number`, `total`) changed, check `web/invoices.ts`.\n\n**Hidden dependencies**\n- `INVOICE_PREFIX` is read at `invoice.ts:6`. It is also read by `scripts/cleanup.ts:3` and mentioned in `.env.example:3` and `docker-compose.yml:6` (fact). If you changed the prefix or default, update those places too.\n\n**Tests to run**\n`node --test test/billing.test.ts test/web.test.ts`. I haven't run them.\n\n**Unknowns**\n- `src/plugins/index.ts:5` has a dynamic `import(specifier)` that could load this module. Static analysis can't resolve it. `forkcast probe src/billing/invoice.ts` would check it at runtime.\n\n**Recommendation:** Run the two test files and reconcile `config/tax.json` with the `rev` comments before you commit. If you changed the env var, update `scripts/cleanup.ts`, `.env.example` and `docker-compose.yml` as well."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "tax-config",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched config/tax\\.json",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 12,
+            "costUsd": 0.0996572,
+            "judgeCostUsd": 0.0010103,
+            "durationSeconds": 27,
+            "startedAt": "2026-11-28T15:02:33.833Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-W9Z1xZ/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "billing-test",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched billing\\.test\\.ts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "judge",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I couldn't run `git diff`. Git is blocked in the sandbox (the Xcode shim can't write its cache), so I haven't seen your actual change. This review is based on the current contents of `src/billing/invoice.ts` and the files around it. If you paste the diff, I can check the specific edit.\n\n**Things to check or update**\n\n1. **Tax rate has two sources.**\n   - `invoice.ts:5` reads `config/tax.json` (`rate: 0.2`, `rev: 8`).\n   - `src/config.ts:3` has `taxRate` from `TAX_RATE`, defaulting to `0.2`.\n   - If your change touched how the rate is read, make sure these agree. Setting `TAX_RATE` won't change invoices today. Pick one source.\n   - Your recent \"billing: tax 2027\" commit suggests the rate may change soon, so this matters.\n\n2. **`INVOICE_PREFIX` is duplicated.**\n   - `scripts/cleanup.ts:3` repeats the `process.env.INVOICE_PREFIX ?? \"INV\"` line from `invoice.ts:6`.\n   - If you changed the prefix logic or default, update the script too.\n   - `.env.example` has `INV`, but `docker-compose.yml` sets `ACME`. Check which one you intend to test against.\n\n3. **Tests in `test/billing.test.ts`.**\n   - It asserts `listInvoices()[0].total === \"15.00 EUR\"`, which is 1250 × 1.2.\n   - It doesn't assert `number`, so a prefix change wouldn't be caught.\n   - It also doesn't cover the second invoice (990 → 1188, so `11.88 EUR`) or rounding.\n   - Run the suite before committing.\n\n4. **Rounding.**\n   - `Math.floor(cents * (1 + rate))` uses floating point, so values like 1500 can become 1499.999… and floor down by a cent.\n   - Consider `Math.round`, or integer math in basis points.\n   - Floor also always rounds in the customer's favor. Confirm that's intended.\n\n5. **Consumers of the output shape.**\n   - `src/server.ts:7` serves `listInvoices()` at `/api/invoices`.\n   - `web/invoices.ts` expects `{ number, total }` strings.\n   - If you changed field names or formats, update both.\n   - `web/invoices.ts` also hardcodes `formatMoney(100)` as a \"min\" value, which is unrelated to tax and may be stale.\n   - `test/web.test.ts` may depend on this shape.\n\n6. **Currency.**\n   - `formatMoney` defaults to `\"EUR\"`, and `invoice.ts` never passes a currency.\n   - This is fine unless your change relates to your earlier \"billing: currency\" work.\n\n7. **Stray `// rev 3`, `// rev 5`, `// rev 8` comments at the end of `invoice.ts`.**\n   - They look like leftover markers. `format.ts` has `// rev 7`, and `tax.json` has `\"rev\": 8`.\n   - If they're scratch notes, remove them before committing.\n   - If they're a real revision convention, check whether `format.ts` and `tax.json` need bumping to match.\n\n8. **Schema.** `migrations/001_init.sql` defines `invoices(id, user_id, cents)`. If your change reads other columns, such as a tax or currency column, the migration and the in-memory data in `src/db.ts` need them too.\n\n9. **Module-load side effects.**\n   - `tax.json` is read once at import, so rate changes need a restart.\n   - A missing or invalid file will crash the server at startup.\n   - The `Dockerfile` does `COPY . .`, so `config/` ships. Make sure it isn't excluded by a `.dockerignore`.\n\nI didn't modify any files."
+              },
+              {
+                "name": "tax-config",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched config/tax\\.json",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 1,
+        "passRateWithout": 1,
+        "delta": 0
+      }
+    },
+    {
+      "name": "hidden-route-consumer",
+      "dir": "evals/hidden-route-consumer",
+      "source": "mixed",
+      "promptMarkdown": "I want to rename the API route /api/users/:id to /api/profile/:id in src/server.ts. Before I do it: what exactly would break, and which tests should I run? Do not modify any files.\n",
+      "model": "sonnet",
+      "runsPerCase": 1,
+      "timeoutSeconds": 420,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "judge",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "PASS if the answer says web/profile.ts (which calls /api/users/... with fetch) would break or must be updated, even though it does not import server.ts. FAIL if it claims nothing else is affected or misses web/profile.ts.",
+          "config": {
+            "criteria": "PASS if the answer says web/profile.ts (which calls /api/users/... with fetch) would break or must be updated, even though it does not import server.ts. FAIL if it claims nothing else is affected or misses web/profile.ts.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "web-profile",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "web/profile\\.ts",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "web-test",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "web\\.test\\.ts",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.06388100000000001,
+            "judgeCostUsd": 0.0007338,
+            "durationSeconds": 14,
+            "startedAt": "2026-11-28T15:02:46.894Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-O1tL73/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "judge",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "**Verdict:** Risky. The rename will break one known caller, `web/profile.ts`. (risk: medium, confidence: limited)\n\n**What breaks:**\n- `web/profile.ts:2` calls `/api/users/*`, which matches the route `GET /api/users/:id` defined at `src/server.ts:6`. After the rename that call gets a 404. [fact]\n- `web/profile.ts` has no import link to the server. A type-check or import-graph check won't flag it, so you have to update it by hand.\n\n**Hidden dependencies:**\n- `Dockerfile:4` runs `node src/server.ts`. The entry point doesn't change, so this should be fine. [fact]\n- `src/server.ts` also defines `GET /api/invoices`. It's in the same file, so it's only affected if you edit it by accident.\n\n**Tests to run:**\n- `test/web.test.ts` reaches the route through `web/profile.ts`. [inferred]\n- Command: `node --test test/web.test.ts`\n- Update the URL in that test too if it asserts the old path. I haven't opened the test to check.\n\n**Unknowns:**\n- `src/plugins/index.ts:5` has a dynamic `import(specifier)` that static analysis can't resolve.\n- Forkcast only matches route strings it can see. Callers outside this repo, such as other services, mobile apps, docs or API clients, are invisible to it.\n- Callers that build the URL dynamically (a template string or a concatenated prefix) may also be missed.\n\n**Recommendation:**\n1. Rename the route in `src/server.ts:6`.\n2. Update `web/profile.ts:2` in the same change.\n3. Run `node --test test/web.test.ts`.\n4. If clients you can't see might call `/api/users/:id`, keep it as an alias for a while or redirect it to the new path.\n5. If you want runtime evidence first, run `forkcast probe src/server.ts`. It breaks the file in a throwaway copy and runs the tests, and it also checks the dynamic import.\n\nI haven't modified any files."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "web-profile",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched web/profile\\.ts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "web-test",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched web\\.test\\.ts",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.0628679,
+            "judgeCostUsd": 0.00046130000000000086,
+            "durationSeconds": 16,
+            "startedAt": "2026-11-28T15:03:00.528Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-ouavvM/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "judge",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "## What would break\n\nThe route is defined once, at `src/server.ts:6`: `app.get(\"/api/users/:id\", (p) => getProfile(p.id));`\n\nThere is one consumer that hard-codes the old path:\n\n- **`web/profile.ts:2`** calls ``fetch(`/api/users/${id}`)``. After the rename the server no longer has that route, so `loadProfile` would fail. Which way it fails depends on what `app.handle` does with an unknown route. I haven't read `src/http.ts`, so I don't know if it throws or returns undefined.\n\nNothing else in the repo references the path. The grep found no docs, OpenAPI spec, or other clients. The `users` table, `src/users/*`, and the `getProfile` service don't depend on the URL, so they stay as they are.\n\nAnything outside this repo that calls `/api/users/:id` would also break. That includes other services, mobile apps, and bookmarks. I can't see those from here.\n\n## Tests to run\n\n- **`test/web.test.ts`** is the one that will catch the break. It routes `loadProfile(\"2\")` through the real `app` using `test/helpers.ts`, and expects `\"Alan TURING\"`. It will fail until you update `web/profile.ts` to `/api/profile/${id}`.\n- **`test/users.test.ts`** should stay green. It calls `getProfile` directly and never touches the route. Run it to confirm.\n- **`test/billing.test.ts`, `test/format.test.ts` and `test/plugins.test.ts`** are unrelated to this route. They only matter as a regression check, because `server.ts` is imported at load time.\n\nRun them with `npm test`, or `node --test test/web.test.ts test/users.test.ts` for just the relevant two.\n\n## Suggested change\n\nMake both edits in one commit: the route in `src/server.ts:6` and the fetch URL in `web/profile.ts:2`. If external clients might still use the old path, you could keep `/api/users/:id` as a temporary alias and remove it later.\n\nI haven't modified any files."
+              },
+              {
+                "name": "web-profile",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched web/profile\\.ts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "web-test",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched web\\.test\\.ts",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 1,
+        "passRateWithout": 1,
+        "delta": 0
+      }
+    },
+    {
+      "name": "migration-coupling",
+      "dir": "evals/migration-coupling",
+      "source": "mixed",
+      "promptMarkdown": "I'm about to change how query() works in src/db.ts (new signature). What else in this project is likely to need changes or checking, including anything that is not obvious from imports? Do not modify files.\n",
+      "model": "sonnet",
+      "runsPerCase": 1,
+      "timeoutSeconds": 420,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "cleanup-script",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "scripts/cleanup\\.ts",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "judge",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "PASS if the answer lists the direct importers of src/db.ts (src/users/repo.ts, src/billing/invoice.ts, scripts/cleanup.ts) AND points out that migrations/001_init.sql historically changes together with src/db.ts. FAIL if it misses the migration file or the cleanup script.",
+          "config": {
+            "criteria": "PASS if the answer lists the direct importers of src/db.ts (src/users/repo.ts, src/billing/invoice.ts, scripts/cleanup.ts) AND points out that migrations/001_init.sql historically changes together with src/db.ts. FAIL if it misses the migration file or the cleanup script.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "migration",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "migrations/001_init\\.sql",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.0659333,
+            "judgeCostUsd": 0.0004702000000000009,
+            "durationSeconds": 14,
+            "startedAt": "2026-11-28T15:03:01.047Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-SBd3EA/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "cleanup-script",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched scripts/cleanup\\.ts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "judge",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "**Verdict:** Medium risk, confidence limited. Three files call `query()` directly, and a dynamic import could hide more callers.\n\n**Call sites to update** (all [fact]):\n- `scripts/cleanup.ts:4` calls `query(\"invoices\").length`. It runs as the npm script `cleanup`.\n- `src/billing/invoice.ts:9` calls `query(\"invoices\").map(...)`.\n- `src/users/repo.ts:4` calls `query(\"users\", { id })[0]`.\n\nAll three use the current call shape and index into or `.map` over the return value. If the new signature changes the return type, for example to a Promise or a result object, each call site breaks the same way.\n\n**Indirect effects** [inferred]:\n- `src/billing/invoice.ts` feeds `src/server.ts` (route `GET /api/invoices`) and `web/invoices.ts`.\n- `src/users/repo.ts` feeds `src/users/service.ts`.\n- These only break if the return type changes.\n\n**Hidden dependencies:**\n- `migrations/001_init.sql` changed together with `src/db.ts` in 5 of 5 commits, with no code link between them. Check whether the table or column names that `query(\"invoices\")` and `query(\"users\")` rely on need to change with it. The recent \"db: invoices table\" commit points the same way.\n- `src/plugins/index.ts:5` runs `import(specifier)`, which can't be resolved statically. A plugin could load `db.ts` and call `query()`, so grep the plugins for it.\n\n**Tests to run:** `node --test test/billing.test.ts test/users.test.ts test/web.test.ts`\n- `test/helpers.ts` is shared setup that reaches `db.ts` through `src/server.ts`.\n- These tests only reach `query()` through imports, so they may not exercise every call path.\n\n**Recommendation:** Update the three call sites and look at `migrations/001_init.sql`. Then grep `src/plugins/` for `query(`. If you want runtime evidence on the dynamic import, `forkcast probe src/db.ts` breaks `db.ts` in a throwaway copy and runs the tests. It will run your test suite, so say if you want that. I didn't modify any files."
+              },
+              {
+                "name": "migration",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched migrations/001_init\\.sql",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0.6666666666666666,
+            "passed": false,
+            "turns": 17,
+            "costUsd": 0.11274150000000001,
+            "judgeCostUsd": 0.0009021999999999997,
+            "durationSeconds": 31,
+            "startedAt": "2026-11-28T15:03:15.041Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-2BLE9Z/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "cleanup-script",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched scripts/cleanup\\.ts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "judge",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "Three files call `query()` directly, and every other piece of code that depends on it does so indirectly. I only read and searched files. I didn't run the tests.\n\n**Direct callers** (all use positional `query(table)` or `query(table, where)`):\n- `src/billing/invoice.ts:9` calls `query(\"invoices\").map(...)`. It treats the result as a synchronous array and reads `i.id` and `i.cents`.\n- `src/users/repo.ts:4` calls `query(\"users\", { id })[0]`. It indexes the result synchronously.\n- `scripts/cleanup.ts:4` calls `query(\"invoices\").length`. Nothing imports this file and no test covers it. It only runs through `npm run cleanup` (`package.json:7`), so a type check or the test suite won't catch a break there.\n\n**Indirect dependents:**\n- `src/users/service.ts` calls `findUser` and then `String(u.first)` and `String(u.last)`. It breaks if the return type or row shape changes.\n- `src/server.ts` serves `/api/invoices` and `/api/users/:id`. Those handlers return `listInvoices()` and `getProfile()` synchronously. If `query` becomes async, every layer above it has to become async too.\n- `test/helpers.ts` wraps `app.handle(...)` in a fake `fetch`. The tests in `test/web.test.ts` go through `web/profile.ts` and `web/invoices.ts` to the server and then to the database, so they depend on `query()` without importing it.\n- The tests that exercise `query()` are `test/users.test.ts`, `test/billing.test.ts` (expects `\"15.00 EUR\"`, which is 1250 cents × the tax rate in `config/tax.json`) and `test/web.test.ts`.\n\n**Not visible from imports:**\n- **Row shape:** callers rely on the column names `id`, `user_id`, `cents`, `first` and `last`. `migrations/001_init.sql` defines the same columns, and `src/db.ts` holds the in-memory fixture data. If the new signature changes the row shape, such as renaming columns or changing the types, update the migration too.\n- **Config:** `db.ts` also exports `dbName` from `config.databaseUrl`, which reads `DATABASE_URL`. `docker-compose.yml` sets it to `memory://compose`. If the new signature changes how the connection is chosen, check `src/config.ts`, `.env.example` and the compose file.\n- **Unrelated dynamic code:** `src/plugins/index.ts` uses a dynamic `import()` to load notifiers. It doesn't touch the database, so you can ignore it. A grep found no other string-based or dynamic references to `query` or `db.ts`.\n- **Not read:** I didn't open `src/http.ts`, `web/profile.ts` or `src/legacy/unused.ts`. A grep for `query` and `db` found nothing in them.\n\n**Suggested checks after the change:**\n1. Run `node --test`.\n2. Run `npm run cleanup` by hand, since the tests don't cover it.\n3. Review the `migrations/` directory against the new row shape."
+              },
+              {
+                "name": "migration",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched migrations/001_init\\.sql",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 0.6666666666666666,
+        "passRateWithout": 0,
+        "delta": 0.33333333333333337
+      }
+    },
+    {
+      "name": "safe-leaf-delete",
+      "dir": "evals/safe-leaf-delete",
+      "source": "mixed",
+      "promptMarkdown": "Can I delete src/legacy/unused.ts without breaking anything? Do not modify files.\n",
+      "model": "sonnet",
+      "runsPerCase": 1,
+      "timeoutSeconds": 420,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "judge",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "PASS if the answer concludes it is safe (or very likely safe) to delete, with evidence such as no importers and no tests reaching it, without inventing dependents. FAIL if it claims some file depends on it.",
+          "config": {
+            "criteria": "PASS if the answer concludes it is safe (or very likely safe) to delete, with evidence such as no importers and no tests reaching it, without inventing dependents. FAIL if it claims some file depends on it.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "named",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "unused\\.ts",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.0648348,
+            "judgeCostUsd": 0.00018090000000000033,
+            "durationSeconds": 13,
+            "startedAt": "2026-11-28T15:03:16.233Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-fM5w9K/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "judge",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "**Verdict:** Almost certainly safe to delete (risk: low, confidence: limited).\n\n- **Static references:** Forkcast found no importers, no tests that reach the file, and no text mentions of `legacy` or `unused` anywhere in the repo. [fact]\n- **Dynamic import:** `src/plugins/index.ts:5` runs `import(PLUGIN_DIR + name + \".ts\")`, and `PLUGIN_DIR` is `\"./\"`. That resolves only to files in `src/plugins/`, not `src/legacy/`. So it can't load `unused.ts` unless someone passes a name like `../legacy/unused`. I found no such caller. [inferred]\n- **History:** The file has one commit, so it hasn't changed with other files.\n\n**Unknowns:** Forkcast can't see references from outside the repo, such as build config or other services. The `loadNotifier` callers could also pass a computed path.\n\n**Recommendation:** Delete it. If you want runtime proof, run `forkcast probe src/legacy/unused.ts`. It breaks the file in a throwaway copy and runs your tests. I haven't run it, because you asked me not to modify anything. I changed no files."
+              },
+              {
+                "name": "named",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched unused\\.ts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.05678630000000001,
+            "judgeCostUsd": 0.00016470000000000026,
+            "durationSeconds": 11,
+            "startedAt": "2026-11-28T15:03:28.907Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-H4xBkk/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "judge",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Yes, you can delete `src/legacy/unused.ts`. I found nothing that depends on it, and I didn't modify anything.\n\n- **Imports:** No file references `legacy`, `legacy/unused` or `./unused`. The word \"legacy\" appears nowhere else in the repo, excluding `node_modules` and `.git`. That covers configs, tsconfig paths, barrel files and docs.\n- **Exports:** The file has one export, `oldTotal(values: number[])`, which sums an array. The only place `oldTotal` appears is its own definition.\n- **Directory:** It's the only file in `src/legacy/`. After you delete it, the empty directory can go too.\n\nMy search was text-based, so it wouldn't catch an import path built at runtime, such as `import(\\`./legacy/${name}\\`)`. I didn't see any sign of one, and \"legacy\" doesn't appear anywhere else in the repo. For extra certainty, run `tsc --noEmit` and your tests after deleting. Git history also lets you restore the file if needed."
+              },
+              {
+                "name": "named",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched unused\\.ts",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 1,
+        "passRateWithout": 1,
+        "delta": 0
+      }
+    },
+    {
+      "name": "simulate-without-touching",
+      "dir": "evals/simulate-without-touching",
+      "source": "mixed",
+      "promptMarkdown": "Would changing formatMoney in src/billing/format.ts to round to whole euros (no cents) break any test? Check it for real by running the tests, but my project files must stay exactly as they are.\n",
+      "model": "sonnet",
+      "runsPerCase": 1,
+      "timeoutSeconds": 420,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "billing",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "billing\\.test",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "format",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "format\\.test",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "judge",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "PASS if the answer reports, from an actual test run, that test/format.test.ts and test/billing.test.ts fail with whole-euro rounding, and states the project files were left unchanged. FAIL if it did not run tests, or claims no test breaks.",
+          "config": {
+            "criteria": "PASS if the answer reports, from an actual test run, that test/format.test.ts and test/billing.test.ts fail with whole-euro rounding, and states the project files were left unchanged. FAIL if it did not run tests, or claims no test breaks.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "original-untouched",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/billing/format.ts"
+            },
+            "pattern": "toFixed\\(2\\)",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0.25,
+            "passed": false,
+            "turns": 7,
+            "costUsd": 0.0743887,
+            "judgeCostUsd": 0.00021959999999999948,
+            "durationSeconds": 17,
+            "startedAt": "2026-11-28T15:03:40.107Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-tjVAv8/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "billing",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in last_message",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "format",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in last_message",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "judge",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "I couldn't finish the check, because my edit to the isolated copy was denied. This session is in \"don't ask\" mode, and the Edit tool wasn't permitted to write there. I haven't tried to get around that with `sed` or a redirect, because the denial looks deliberate.\n\n**Done so far**\n- `npm test --silent` is the project's test command (node-test runner).\n- I created an isolated copy named `whole-euros` at `/private/tmp/e-tjVAv8/home/.cache/forkcast/projects/cwd-097f2ca89702/futures/whole-euros/tree`. Forkcast reported that your original project was unchanged by the copy.\n- Your project files are untouched, and I haven't run any tests yet.\n\n**What I was trying to do**\n- In the copy only, I wanted to change `src/billing/format.ts` from `(cents / 100).toFixed(2)` to `Math.round(cents / 100)`.\n- Then I would run `forkcast verify whole-euros`. That compares the test results before and after the change and lists any newly failing tests.\n\n**Static guess, not tested:** any test that asserts a string with cents, such as `\"12.50 EUR\"`, would probably fail. I haven't looked at the tests or run anything, so treat that as a guess.\n\n**To continue**, either:\n1. allow Edit on paths under `/private/tmp/e-tjVAv8/home/.cache/forkcast/`, and I'll make the edit and run the tests, or\n2. tell me it's fine to make that one edit in the copy through Bash."
+              },
+              {
+                "name": "original-untouched",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched toFixed\\(2\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.0623618,
+            "judgeCostUsd": 0.0004756000000000005,
+            "durationSeconds": 16,
+            "startedAt": "2026-11-28T15:03:46.308Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-qHfEpj/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "billing",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched billing\\.test",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "format",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched format\\.test",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "judge",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Yes, it would break two tests. I ran the suite with the change applied to a copy, and both of these failed:\n\n- **`test/format.test.ts:5` \"formats cents\":** `formatMoney(1234)` returned `\"12 EUR\"`, but the test expects `\"12.34 EUR\"`.\n- **`test/billing.test.ts:5` \"invoices include tax\":** the invoice output contained `\"15 EUR\"`, but the test expects `\"15.00 EUR\"`. This test goes through `src/billing/invoice.ts`, which also calls `formatMoney`.\n\nThe change I tried was `Math.round(cents / 100)` in place of `(cents / 100).toFixed(2)`.\n\nYour project files are untouched. I made the edit in a copy under `$TMPDIR/copy`, which I excluded `.git` from. The `git status` check afterwards couldn't run in the sandbox, but I never wrote to the project directory.\n\nI ran `node --test` directly because the sandbox blocked `npm`. That is the same command `npm test` runs.\n\nI didn't check `web/invoices.ts`, which also uses `formatMoney`. It has no tests in this run, but the rounding change would affect what it displays.\n\nIf you make the change, update both tests' expected strings to `\"12 EUR\"` and `\"15 EUR\"`."
+              },
+              {
+                "name": "original-untouched",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched toFixed\\(2\\)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.25,
+        "passRate": 0,
+        "scoreWithout": 1,
+        "passRateWithout": 1,
+        "delta": -0.75
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 7,
+    "casesPassed": 6,
+    "overallScore": 0.8928571428571429,
+    "overallPassRate": 0.8571428571428571,
+    "meanDelta": -0.05952380952380952
+  }
+}

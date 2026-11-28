@@ -1,0 +1,479 @@
+{
+ "summary": {
+  "grep": {
+   "tp": 14,
+   "fp": 4,
+   "fn": 27,
+   "precision": 0.778,
+   "recall": 0.341,
+   "exact_files": 10,
+   "files": 26
+  },
+  "static": {
+   "tp": 40,
+   "fp": 0,
+   "fn": 1,
+   "precision": 1.0,
+   "recall": 0.976,
+   "exact_files": 25,
+   "files": 26
+  },
+  "probe": {
+   "tp": 41,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "exact_files": 26,
+   "files": 26
+  }
+ },
+ "timing": {
+  "acme-shop": {
+   "targets": 16,
+   "static_seconds_total": 0.234,
+   "probe_seconds_total": 3.1
+  },
+  "inventory": {
+   "targets": 10,
+   "static_seconds_total": 0.133,
+   "probe_seconds_total": 2.04
+  }
+ },
+ "misses": [
+  {
+   "target": "src/plugins/slack.ts",
+   "method": "static",
+   "missed": [
+    "test/plugins.test.ts"
+   ],
+   "extra": []
+  }
+ ],
+ "rows": [
+  {
+   "fixture": "acme-shop",
+   "target": "scripts/cleanup.ts",
+   "truth": [],
+   "grep": [],
+   "static": [],
+   "probe": []
+  },
+  {
+   "fixture": "acme-shop",
+   "target": "src/billing/format.ts",
+   "truth": [
+    "test/billing.test.ts",
+    "test/format.test.ts",
+    "test/web.test.ts"
+   ],
+   "grep": [
+    "test/format.test.ts",
+    "test/users.test.ts"
+   ],
+   "static": [
+    "test/billing.test.ts",
+    "test/format.test.ts",
+    "test/web.test.ts"
+   ],
+   "probe": [
+    "test/billing.test.ts",
+    "test/format.test.ts",
+    "test/web.test.ts"
+   ]
+  },
+  {
+   "fixture": "acme-shop",
+   "target": "src/billing/invoice.ts",
+   "truth": [
+    "test/billing.test.ts",
+    "test/web.test.ts"
+   ],
+   "grep": [
+    "test/billing.test.ts"
+   ],
+   "static": [
+    "test/billing.test.ts",
+    "test/web.test.ts"
+   ],
+   "probe": [
+    "test/billing.test.ts",
+    "test/web.test.ts"
+   ]
+  },
+  {
+   "fixture": "acme-shop",
+   "target": "src/config.ts",
+   "truth": [
+    "test/billing.test.ts",
+    "test/users.test.ts",
+    "test/web.test.ts"
+   ],
+   "grep": [],
+   "static": [
+    "test/billing.test.ts",
+    "test/users.test.ts",
+    "test/web.test.ts"
+   ],
+   "probe": [
+    "test/billing.test.ts",
+    "test/users.test.ts",
+    "test/web.test.ts"
+   ]
+  },
+  {
+   "fixture": "acme-shop",
+   "target": "src/db.ts",
+   "truth": [
+    "test/billing.test.ts",
+    "test/users.test.ts",
+    "test/web.test.ts"
+   ],
+   "grep": [],
+   "static": [
+    "test/billing.test.ts",
+    "test/users.test.ts",
+    "test/web.test.ts"
+   ],
+   "probe": [
+    "test/billing.test.ts",
+    "test/users.test.ts",
+    "test/web.test.ts"
+   ]
+  },
+  {
+   "fixture": "acme-shop",
+   "target": "src/http.ts",
+   "truth": [
+    "test/web.test.ts"
+   ],
+   "grep": [],
+   "static": [
+    "test/web.test.ts"
+   ],
+   "probe": [
+    "test/web.test.ts"
+   ]
+  },
+  {
+   "fixture": "acme-shop",
+   "target": "src/legacy/unused.ts",
+   "truth": [],
+   "grep": [],
+   "static": [],
+   "probe": []
+  },
+  {
+   "fixture": "acme-shop",
+   "target": "src/plugins/email.ts",
+   "truth": [],
+   "grep": [],
+   "static": [],
+   "probe": []
+  },
+  {
+   "fixture": "acme-shop",
+   "target": "src/plugins/index.ts",
+   "truth": [
+    "test/plugins.test.ts"
+   ],
+   "grep": [
+    "test/plugins.test.ts"
+   ],
+   "static": [
+    "test/plugins.test.ts"
+   ],
+   "probe": [
+    "test/plugins.test.ts"
+   ]
+  },
+  {
+   "fixture": "acme-shop",
+   "target": "src/plugins/slack.ts",
+   "truth": [
+    "test/plugins.test.ts"
+   ],
+   "grep": [
+    "test/plugins.test.ts"
+   ],
+   "static": [],
+   "probe": [
+    "test/plugins.test.ts"
+   ]
+  },
+  {
+   "fixture": "acme-shop",
+   "target": "src/server.ts",
+   "truth": [
+    "test/web.test.ts"
+   ],
+   "grep": [],
+   "static": [
+    "test/web.test.ts"
+   ],
+   "probe": [
+    "test/web.test.ts"
+   ]
+  },
+  {
+   "fixture": "acme-shop",
+   "target": "src/text/names.ts",
+   "truth": [
+    "test/users.test.ts",
+    "test/web.test.ts"
+   ],
+   "grep": [],
+   "static": [
+    "test/users.test.ts",
+    "test/web.test.ts"
+   ],
+   "probe": [
+    "test/users.test.ts",
+    "test/web.test.ts"
+   ]
+  },
+  {
+   "fixture": "acme-shop",
+   "target": "src/users/repo.ts",
+   "truth": [
+    "test/users.test.ts",
+    "test/web.test.ts"
+   ],
+   "grep": [],
+   "static": [
+    "test/users.test.ts",
+    "test/web.test.ts"
+   ],
+   "probe": [
+    "test/users.test.ts",
+    "test/web.test.ts"
+   ]
+  },
+  {
+   "fixture": "acme-shop",
+   "target": "src/users/service.ts",
+   "truth": [
+    "test/users.test.ts",
+    "test/web.test.ts"
+   ],
+   "grep": [
+    "test/users.test.ts"
+   ],
+   "static": [
+    "test/users.test.ts",
+    "test/web.test.ts"
+   ],
+   "probe": [
+    "test/users.test.ts",
+    "test/web.test.ts"
+   ]
+  },
+  {
+   "fixture": "acme-shop",
+   "target": "web/invoices.ts",
+   "truth": [],
+   "grep": [
+    "test/billing.test.ts"
+   ],
+   "static": [],
+   "probe": []
+  },
+  {
+   "fixture": "acme-shop",
+   "target": "web/profile.ts",
+   "truth": [
+    "test/web.test.ts"
+   ],
+   "grep": [
+    "test/users.test.ts",
+    "test/web.test.ts"
+   ],
+   "static": [
+    "test/web.test.ts"
+   ],
+   "probe": [
+    "test/web.test.ts"
+   ]
+  },
+  {
+   "fixture": "inventory",
+   "target": "client/http.py",
+   "truth": [
+    "tests/test_client.py"
+   ],
+   "grep": [
+    "tests/test_client.py"
+   ],
+   "static": [
+    "tests/test_client.py"
+   ],
+   "probe": [
+    "tests/test_client.py"
+   ]
+  },
+  {
+   "fixture": "inventory",
+   "target": "client/sync.py",
+   "truth": [
+    "tests/test_client.py"
+   ],
+   "grep": [
+    "tests/test_client.py"
+   ],
+   "static": [
+    "tests/test_client.py"
+   ],
+   "probe": [
+    "tests/test_client.py"
+   ]
+  },
+  {
+   "fixture": "inventory",
+   "target": "inventory/api.py",
+   "truth": [
+    "tests/test_api.py",
+    "tests/test_client.py"
+   ],
+   "grep": [
+    "tests/test_api.py",
+    "tests/test_client.py"
+   ],
+   "static": [
+    "tests/test_api.py",
+    "tests/test_client.py"
+   ],
+   "probe": [
+    "tests/test_api.py",
+    "tests/test_client.py"
+   ]
+  },
+  {
+   "fixture": "inventory",
+   "target": "inventory/cli.py",
+   "truth": [],
+   "grep": [
+    "tests/test_client.py"
+   ],
+   "static": [],
+   "probe": []
+  },
+  {
+   "fixture": "inventory",
+   "target": "inventory/db.py",
+   "truth": [
+    "tests/test_api.py",
+    "tests/test_client.py",
+    "tests/test_stock.py"
+   ],
+   "grep": [],
+   "static": [
+    "tests/test_api.py",
+    "tests/test_client.py",
+    "tests/test_stock.py"
+   ],
+   "probe": [
+    "tests/test_api.py",
+    "tests/test_client.py",
+    "tests/test_stock.py"
+   ]
+  },
+  {
+   "fixture": "inventory",
+   "target": "inventory/models.py",
+   "truth": [
+    "tests/test_api.py",
+    "tests/test_client.py",
+    "tests/test_stock.py"
+   ],
+   "grep": [],
+   "static": [
+    "tests/test_api.py",
+    "tests/test_client.py",
+    "tests/test_stock.py"
+   ],
+   "probe": [
+    "tests/test_api.py",
+    "tests/test_client.py",
+    "tests/test_stock.py"
+   ]
+  },
+  {
+   "fixture": "inventory",
+   "target": "inventory/plugins/csv_export.py",
+   "truth": [
+    "tests/test_plugins.py"
+   ],
+   "grep": [
+    "tests/test_plugins.py"
+   ],
+   "static": [
+    "tests/test_plugins.py"
+   ],
+   "probe": [
+    "tests/test_plugins.py"
+   ]
+  },
+  {
+   "fixture": "inventory",
+   "target": "inventory/services/stock.py",
+   "truth": [
+    "tests/test_api.py",
+    "tests/test_client.py",
+    "tests/test_stock.py"
+   ],
+   "grep": [
+    "tests/test_stock.py"
+   ],
+   "static": [
+    "tests/test_api.py",
+    "tests/test_client.py",
+    "tests/test_stock.py"
+   ],
+   "probe": [
+    "tests/test_api.py",
+    "tests/test_client.py",
+    "tests/test_stock.py"
+   ]
+  },
+  {
+   "fixture": "inventory",
+   "target": "inventory/settings.py",
+   "truth": [
+    "tests/test_api.py",
+    "tests/test_client.py",
+    "tests/test_stock.py"
+   ],
+   "grep": [],
+   "static": [
+    "tests/test_api.py",
+    "tests/test_client.py",
+    "tests/test_stock.py"
+   ],
+   "probe": [
+    "tests/test_api.py",
+    "tests/test_client.py",
+    "tests/test_stock.py"
+   ]
+  },
+  {
+   "fixture": "inventory",
+   "target": "inventory/web.py",
+   "truth": [
+    "tests/test_api.py",
+    "tests/test_client.py"
+   ],
+   "grep": [
+    "tests/test_api.py",
+    "tests/test_client.py"
+   ],
+   "static": [
+    "tests/test_api.py",
+    "tests/test_client.py"
+   ],
+   "probe": [
+    "tests/test_api.py",
+    "tests/test_client.py"
+   ]
+  }
+ ]
+}

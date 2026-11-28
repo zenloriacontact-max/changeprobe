@@ -1,0 +1,6 @@
+[project]
+name = "inventory"
+version = "0.1.0"
+
+[project.scripts]
+inventory-cli = "inventory.cli:main"

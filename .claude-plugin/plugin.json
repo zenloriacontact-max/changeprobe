@@ -1,0 +1,8 @@
+{
+  "name": "forkcast",
+  "version": "0.1.0",
+  "description": "Predict before you change: evidence-backed impact analysis, hidden-dependency detection and isolated what-if experiments that run your real tests.",
+  "author": { "name": "Forkcast contributors" },
+  "license": "MIT",
+  "keywords": ["impact-analysis", "blast-radius", "refactoring", "regression", "testing", "git", "simulation"]
+}

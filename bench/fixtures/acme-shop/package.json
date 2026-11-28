@@ -1,0 +1,9 @@
+{
+  "name": "acme-shop",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "cleanup": "node scripts/cleanup.ts"
+  }
+}

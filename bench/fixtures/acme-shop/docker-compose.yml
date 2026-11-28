@@ -1,0 +1,6 @@
+services:
+  api:
+    build: .
+    environment:
+      DATABASE_URL: memory://compose
+      INVOICE_PREFIX: ACME

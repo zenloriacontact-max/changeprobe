@@ -1,0 +1,36 @@
+{
+ "python": "3.9.6",
+ "platform": "darwin",
+ "rows": [
+  {
+   "files": 500,
+   "edges": 1361,
+   "cold_index_s": 0.35,
+   "warm_load_s": 0.05,
+   "impact_query_s": 0.017,
+   "dependents": 203,
+   "report_chars": 2788,
+   "dependents_source_chars": 322359
+  },
+  {
+   "files": 2000,
+   "edges": 5450,
+   "cold_index_s": 1.32,
+   "warm_load_s": 0.15,
+   "impact_query_s": 0.035,
+   "dependents": 330,
+   "report_chars": 3122,
+   "dependents_source_chars": 528964
+  },
+  {
+   "files": 5000,
+   "edges": 13625,
+   "cold_index_s": 3.31,
+   "warm_load_s": 0.36,
+   "impact_query_s": 0.07,
+   "dependents": 372,
+   "report_chars": 2911,
+   "dependents_source_chars": 577073
+  }
+ ]
+}
