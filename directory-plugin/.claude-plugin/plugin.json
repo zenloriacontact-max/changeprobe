@@ -1,0 +1,20 @@
+{
+  "name": "changeprobe",
+  "version": "0.2.0",
+  "description": "Predict before you change: evidence-backed impact analysis, hidden-dependency detection and isolated what-if experiments that run your real tests.",
+  "author": {
+    "name": "ChangeProbe contributors"
+  },
+  "license": "MIT",
+  "keywords": [
+    "impact-analysis",
+    "blast-radius",
+    "refactoring",
+    "regression",
+    "testing",
+    "git",
+    "simulation"
+  ],
+  "homepage": "https://github.com/zenloriacontact-max/changeprobe",
+  "repository": "https://github.com/zenloriacontact-max/changeprobe"
+}

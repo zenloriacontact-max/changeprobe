@@ -87,6 +87,13 @@ claude plugin install changeprobe@changeprobe
 ```
 
 Inside a session the same works with `/plugin marketplace add zenloriacontact-max/changeprobe`.
+
+Command-line tool only (also needed by the Claude directory edition of the skill, which ships no scripts):
+
+```bash
+uv tool install git+https://github.com/zenloriacontact-max/changeprobe
+```
+or `pipx install git+https://github.com/zenloriacontact-max/changeprobe`. Then `changeprobe --help`.
 Skill only (any Agent Skills client): copy `skills/changeprobe/` into `~/.claude/skills/`.
 CLI only: `python3 skills/changeprobe/scripts/changeprobe.py --help`.
 

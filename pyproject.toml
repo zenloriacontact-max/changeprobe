@@ -1,0 +1,22 @@
+[project]
+name = "changeprobe"
+version = "0.2.0"
+description = "Predict what a code change will break before you make it: impact analysis and isolated what-if experiments."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.8"
+dependencies = []
+
+[project.scripts]
+changeprobe = "changeprobe_lib.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/zenloriacontact-max/changeprobe"
+
+[build-system]
+requires = ["uv_build>=0.8,<0.20"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "changeprobe_lib"
+module-root = "skills/changeprobe/scripts"
