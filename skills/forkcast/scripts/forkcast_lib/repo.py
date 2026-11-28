@@ -54,7 +54,10 @@ def run(cmd, cwd=None, input_bytes=None, timeout=60):
             cmd, cwd=cwd, input=input_bytes, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
             timeout=timeout,
         )
-        return p.returncode, p.stdout.decode("utf-8", "replace")
+        out = p.stdout.decode("utf-8", "replace")
+        if p.returncode != 0:  # keep the reason: error messages built from this output must not be empty
+            out += p.stderr.decode("utf-8", "replace")
+        return p.returncode, out
     except (OSError, subprocess.TimeoutExpired) as exc:
         return 127, str(exc)
 

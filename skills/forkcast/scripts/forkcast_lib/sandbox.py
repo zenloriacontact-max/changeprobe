@@ -109,7 +109,8 @@ def _link_entry(src, dst, src_root, tree, notes):
             target = copy
         else:
             notes.append("workspace package %s uses its original build output (its entry file is ignored by git"
-                         " and was not copied): edits to its sources are not seen until rebuilt" % rel)
+                         " and was not copied): edits to its sources are not seen until rebuilt"
+                         % rel.replace(os.sep, "/"))
     os.symlink(target, dst, target_is_directory=os.path.isdir(real))
 
 
@@ -468,8 +469,11 @@ def remove(m, rel):
 
 
 def apply_patch(m, patch_text):
-    rc, out = repo.run(["git", *_GIT_ISOLATED, "-C", m["tree"], "apply", "--whitespace=nowarn", "-"],
-                       input_bytes=patch_text.encode("utf-8"))
+    data = patch_text.encode("utf-8")
+    rc, out = repo.run(["git", *_GIT_ISOLATED, "-C", m["tree"], "apply", "--whitespace=nowarn", "-"], input_bytes=data)
+    if rc != 0:  # LF patch on CRLF files (Windows checkouts): retry ignoring whitespace in context lines
+        rc, out = repo.run(["git", *_GIT_ISOLATED, "-C", m["tree"], "apply", "--whitespace=nowarn",
+                            "--ignore-whitespace", "-"], input_bytes=data)
     if rc != 0:
         raise FutureError("patch does not apply: %s" % out.strip()[:300])
 
