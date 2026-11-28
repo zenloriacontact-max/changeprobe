@@ -36,6 +36,8 @@
 > how it finds dependencies static analysis cannot see.
 >
 > Benchmarks, fixtures and the with/without-plugin eval are in the repo, including where it does not help.
+> Install: paste this into Claude Code — "Install the ChangeProbe plugin for me: run `claude plugin marketplace add zenloriacontact-max/changeprobe` then `claude plugin install changeprobe@changeprobe --scope user`."
+>
 > Stdlib Python only, MIT. Feedback on false positives and missed dependencies is very welcome.
 
 ## Checklist before publishing (needs the owner's approval)

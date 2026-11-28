@@ -24,6 +24,16 @@ ChangeProbe gives Claude a deterministic answer **before** the edit:
 Every finding is labelled **fact**, **run** (observed in an experiment), **inferred** or **unknown**.
 Risk is a set of named rules with reasons, never an invented score.
 
+## Install in 10 seconds: paste this into Claude Code
+
+```text
+Install the ChangeProbe plugin for me: run `claude plugin marketplace add zenloriacontact-max/changeprobe`
+then `claude plugin install changeprobe@changeprobe --scope user`, check it with `claude plugin list`,
+and tell me to open a new Claude Code session so the plugin loads.
+```
+
+Then just ask things like *"what breaks if I delete src/billing/format.ts?"*.
+
 ## A 60-second example
 
 You ask Claude: *"I want to rename `/api/users/:id` to `/api/profile/:id`. What breaks?"*
